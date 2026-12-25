@@ -35,7 +35,7 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
                   title="player"
                   style={{ border: 0, width: '100%', height: '100%' }}
                   src={
-                    process.env.REACT_APP_API_EMBED_BASE_URL +
+                    import.meta.env.REACT_APP_API_EMBED_BASE_URL +
                     'blank?autoplay=true&code=' +
                     encodeURIComponent(code)
                   }

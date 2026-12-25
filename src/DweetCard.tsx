@@ -224,7 +224,7 @@ export const DweetCard: React.FC<Props> = (props) => {
               ref={setIframe}
               title={'dweet_' + dweet.id}
               src={
-                `${process.env.REACT_APP_API_EMBED_BASE_URL}id/${dweet.id}` +
+                `${import.meta.env.REACT_APP_API_EMBED_BASE_URL}id/${dweet.id}` +
                 `?${isNSFW ? 'spoiler' : 'autoplay'}=true&code=${encodedCode}`
               }
               sandbox="allow-same-origin allow-scripts"
