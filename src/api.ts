@@ -49,7 +49,7 @@ export interface ApiList<T> {
 
 async function get(path: string) {
   const token = localStorage.getItem('token');
-  const response = await fetch(process.env.REACT_APP_API_BASE_URL + path, {
+  const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     headers: {
       Accept: 'application/json',
       ...(token ? { Authorization: 'token ' + token } : {}),
@@ -66,7 +66,7 @@ async function get(path: string) {
 
 async function post(path: string, options: { data?: any }) {
   const token = localStorage.getItem('token');
-  const response = await fetch(process.env.REACT_APP_API_BASE_URL + path, {
+  const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     method: 'post',
     body: JSON.stringify(options.data),
     headers: {
@@ -86,7 +86,7 @@ async function post(path: string, options: { data?: any }) {
 
 async function del(path: string) {
   const token = localStorage.getItem('token');
-  const response = await fetch(process.env.REACT_APP_API_BASE_URL + path, {
+  const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     method: 'delete',
     headers: {
       'Content-Type': 'application/json',

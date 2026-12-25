@@ -5,8 +5,8 @@ $enable-shadows: true;
 $enable-gradients: true;
 $border-radius: 4px;
 
-@import "node_modules/bootstrap/scss/bootstrap";
-@import "~highlight.js/styles/github.css";
+@import "bootstrap/scss/bootstrap";
+@import "highlight.js/styles/github.css";
 
         html, body {
 background: var(--pageBackgroundColor);

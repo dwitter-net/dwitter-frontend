@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import './App.scss';
 
-//@ts-ignore
-import { linkify } from 'react-linkify';
+import './linkify';
 
 import {
   BrowserRouter as Router,
@@ -87,44 +86,6 @@ const NewUserFeed = (props: RouteComponentProps<{ username: string }>) => (
   />
 );
 
-for (const item of [
-  {
-    prefix: 'd/',
-    regex: /[a-zA-Z0-9_]+/,
-    normalize: (match: any) => (match.url = '/' + match.url),
-  },
-  {
-    prefix: 'u/',
-    regex: /[a-zA-Z0-9_]+/,
-    normalize: (match: any) => (match.url = '/' + match.url),
-  },
-  {
-    prefix: 'c/',
-    regex: /[a-zA-Z0-9_]+/,
-    normalize: (match: any) => (match.url = '/' + match.url),
-  },
-  {
-    prefix: '#',
-    regex: /[a-zA-Z_][a-zA-Z0-9_-]+/,
-    normalize: (match: any) =>
-      (match.url = '/h/' + match.url.slice(1) + '/top'),
-  },
-]) {
-  linkify.add(item.prefix, {
-    validate: (text: string, pos: number) => {
-      const tail = text.slice(pos);
-      if (item.regex.test(tail)) {
-        const match = tail.match(item.regex);
-        if (match) {
-          return match[0].length;
-        }
-      }
-      return 0;
-    },
-    normalize: item.normalize,
-  });
-}
-
 interface LoginRequest {
   reason: string;
   nextAction: string;
@@ -156,7 +117,7 @@ function App() {
       }
       const loginPromise: Partial<LoginRequest> = { ...options };
       loginPromise.promise = new Promise((resolve, reject) => {
-        loginPromise.resolve = resolve;
+        loginPromise.resolve = () => resolve(undefined);
         loginPromise.reject = reject;
       });
       setCurrentLoginRequest(loginPromise as LoginRequest);
