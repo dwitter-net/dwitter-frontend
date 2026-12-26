@@ -414,7 +414,11 @@ export const DweetCard: React.FC<Props> = (props) => {
           <button
             type="button"
             className="btn btn-link"
-            style={optionButtonStyle(isEmptyStateDweet)}
+            style={{
+              ...optionButtonStyle(isEmptyStateDweet),
+              // Red while recording, like a record light
+              ...(gifState === 'recording' ? { color: 'var(--red)' } : {}),
+            }}
             title={
               gifState === 'recording'
                 ? 'Stop recording and save the GIF'
