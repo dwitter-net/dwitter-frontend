@@ -16,7 +16,7 @@ export const AwesomeButton: React.FC<{
   const isEmptyStateDweet = dweet === null || dweet?.id === -1;
   useEffect(() => {
     setHasUserAwesomed(dweet?.has_user_awesomed || false);
-    if (dweet && dweet.id !== 1) {
+    if (dweet && dweet.id !== -1) {
       setCachedAwesomeCountForAnimation((old) =>
         old === -1
           ? dweet.awesome_count - (dweet.has_user_awesomed ? 1 : 0)

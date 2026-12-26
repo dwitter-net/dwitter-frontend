@@ -286,7 +286,16 @@ export const Header: React.FC<{}> = (props) => {
               </Link>
               <Link
                 className="dropdown-item"
-                to={'/' + context.user.username + '/settings'}
+                to={'/u/' + context.user.username + '/awesome'}
+                onClick={() => {
+                  setIsUserMenuDropdownOpen(false);
+                }}
+              >
+                Awesomed dweets
+              </Link>
+              <Link
+                className="dropdown-item"
+                to={'/u/' + context.user.username + '/settings'}
                 onClick={() => {
                   setIsUserMenuDropdownOpen(false);
                 }}
@@ -308,6 +317,8 @@ export const Header: React.FC<{}> = (props) => {
                   e.preventDefault();
                   localStorage.removeItem('token');
                   localStorage.removeItem('user');
+                  // Do not log in again from a Django session cookie
+                  localStorage.setItem('sessionHandoverDone', '1');
                   window.location.href = '/';
                 }}
               >

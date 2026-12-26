@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './App.scss';
 
 import './linkify';
@@ -7,6 +7,7 @@ import {
   BrowserRouter as Router,
   Switch,
   Route,
+  Redirect,
   RouteComponentProps,
 } from 'react-router-dom';
 import { Feed, FeedProps } from './Feed';
@@ -21,6 +22,8 @@ import { Settings } from './Settings';
 import { LoginForm } from './LoginForm';
 import { Helmet } from 'react-helmet';
 import { Header } from './Header';
+import { NotFound } from './NotFound';
+import { takeOverDjangoSession } from './api';
 
 const NewFeed = (props: RouteComponentProps) => (
   <Feed name="New dweets" order_by="-posted" period="all" {...props} />
@@ -86,6 +89,28 @@ const NewUserFeed = (props: RouteComponentProps<{ username: string }>) => (
   />
 );
 
+const AwesomedUserFeed = (props: RouteComponentProps<{ username: string }>) => (
+  <Feed
+    name={'Dweets awesomed by u/' + props.match.params.username}
+    order_by="-posted"
+    awesomed={true}
+    {...props}
+  />
+);
+
+// The settings page has the address it had on the Django site. Only your own
+// settings exist.
+const UserSettings = (props: RouteComponentProps<{ username: string }>) => {
+  const [context] = React.useContext(Context);
+  if (!context.user) {
+    return <Redirect to="/accounts/login/" />;
+  }
+  if (context.user.username !== props.match.params.username) {
+    return <NotFound />;
+  }
+  return <Settings {...props} />;
+};
+
 interface LoginRequest {
   reason: string;
   nextAction: string;
@@ -132,6 +157,14 @@ function App() {
       }
     },
   });
+
+  useEffect(() => {
+    takeOverDjangoSession().then((user) => {
+      if (user) {
+        setContext((context) => ({ ...context, user }));
+      }
+    });
+  }, []);
 
   const faviconFolder = '/favicon-' + context.theme.key + '/';
 
@@ -185,15 +218,22 @@ function App() {
               component={Register}
             ></Route>
             <Route path="/create" exact={true} component={Create}></Route>
+            <Route
+              path="/u/:username/settings"
+              exact={true}
+              component={UserSettings}
+            />
             {context.user && (
-              <Route
-                path={'/' + context.user.username + '/settings'}
+              // The address the settings page used to have in this frontend
+              <Redirect
+                from={'/' + context.user.username + '/settings'}
                 exact={true}
-                component={Settings}
+                to={'/u/' + context.user.username + '/settings'}
               />
             )}
             <Route path="/d/:id" exact={true} component={SingleDweet} />
             <Route path="/new" exact={true} component={NewFeed} />
+            <Redirect from="/top" exact={true} to="/top/month" />
             <Route
               path="/top/week"
               exact={true}
@@ -249,15 +289,22 @@ function App() {
               exact={true}
               component={HotUserFeed}
             />
-            <Route path="/u/:username" exact={true} component={HotUserFeed} />
+            <Route path="/u/:username" exact={true} component={NewUserFeed} />
             <Route
               path="/u/:username/new"
               exact={true}
               component={NewUserFeed}
             />
+            <Route
+              path="/u/:username/awesome"
+              exact={true}
+              component={AwesomedUserFeed}
+            />
             <Route path="/about" exact={true} component={About} />
 
-            <Route path="" exact={true} component={HotFeed} />
+            <Route path="/" exact={true} component={HotFeed} />
+            <Route path="/hot" exact={true} component={HotFeed} />
+            <Route component={NotFound} />
           </Switch>
         </div>
         <Modal

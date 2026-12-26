@@ -89,6 +89,13 @@ export const About: React.FC<RouteComponentProps> = () => {
             place to start. See you there!
           </p>
 
+          <p style={{ fontWeight: "bold" }}>Looking for the old site?</p>
+          <p>
+            The previous version of Dwitter is still available at{" "}
+            <a href="https://legacy.dwitter.net/">legacy.dwitter.net</a>, for
+            now.
+          </p>
+
           <p style={{ fontWeight: "bold" }}>Contact</p>
           <p>
             <em>andreas.l.selvik@gmail.com</em> and{" "}

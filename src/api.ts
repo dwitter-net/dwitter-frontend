@@ -47,9 +47,15 @@ export interface ApiList<T> {
   results: T[];
 }
 
+// The API is used with a token only. Cookies are left out on purpose: a session
+// cookie from the old Django frontend would switch the API to session
+// authentication, which rejects requests that have no CSRF token.
+const credentials: RequestCredentials = 'omit';
+
 async function get(path: string) {
   const token = localStorage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
+    credentials,
     headers: {
       Accept: 'application/json',
       ...(token ? { Authorization: 'token ' + token } : {}),
@@ -67,6 +73,7 @@ async function get(path: string) {
 async function post(path: string, options: { data?: any }) {
   const token = localStorage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
+    credentials,
     method: 'post',
     body: JSON.stringify(options.data),
     headers: {
@@ -87,6 +94,7 @@ async function post(path: string, options: { data?: any }) {
 async function del(path: string) {
   const token = localStorage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
+    credentials,
     method: 'delete',
     headers: {
       'Content-Type': 'application/json',
@@ -108,7 +116,8 @@ export async function getDweets(
   hashtag: string,
   username: string,
   page: number,
-  period: 'week' | 'month' | 'year' | 'all'
+  period: 'week' | 'month' | 'year' | 'all',
+  awesomed_by: string = ''
 ): Promise<ApiList<Dweet>> {
   const now = new Date();
   let posted_after = '';
@@ -126,7 +135,9 @@ export async function getDweets(
       username
     )}&order_by=${encodeURIComponent(order_by)}&hashtag=${encodeURIComponent(
       hashtag
-    )}&posted_after=${encodeURIComponent(posted_after)}`
+    )}&posted_after=${encodeURIComponent(
+      posted_after
+    )}&awesomed_by=${encodeURIComponent(awesomed_by)}`
   );
 }
 
@@ -159,6 +170,48 @@ export async function login(
   password: string
 ): Promise<{ token: string }> {
   return post('api-token-auth/', { data: { username, password } });
+}
+
+const SESSION_HANDOVER_KEY = 'sessionHandoverDone';
+
+// Someone who logged in on the old Django frontend has a session cookie but no
+// API token. When the API is on our own origin, ask it once for the token that
+// belongs to that session, so they stay logged in. It is only tried once per
+// browser: otherwise logging out here would be undone on the next page load.
+export async function takeOverDjangoSession(): Promise<LoggedInUser | null> {
+  if (
+    localStorage.getItem('token') ||
+    localStorage.getItem(SESSION_HANDOVER_KEY)
+  ) {
+    return null;
+  }
+  const url = new URL(
+    import.meta.env.REACT_APP_API_BASE_URL + 'session-token/',
+    window.location.href
+  );
+  if (url.origin !== window.location.origin) {
+    // The cookie is never sent to another origin
+    return null;
+  }
+  let response;
+  try {
+    response = await fetch(url.href, {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+  } catch {
+    // Network error: try again on the next visit
+    return null;
+  }
+  localStorage.setItem(SESSION_HANDOVER_KEY, '1');
+  if (!response.ok) {
+    return null;
+  }
+  const data = await response.json();
+  localStorage.setItem('token', data.token);
+  const user = await getLoggedInUser();
+  localStorage.setItem('user', JSON.stringify(user));
+  return user;
 }
 
 export async function register(
