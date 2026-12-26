@@ -562,6 +562,7 @@ export const DweetCard: React.FC<Props> = (props) => {
       {comments.slice(shouldStickyFirstComment ? 1 : 0).map((comment) => {
         return (
           <DweetCommentView
+            key={comment.id}
             comment={comment}
             deletePermission={
               context.user && comment.author.id === context?.user.id
