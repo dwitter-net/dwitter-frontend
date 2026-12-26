@@ -13,7 +13,13 @@ import { DeleteButton } from './DeleteButton';
 import AceEditor from 'react-ace';
 import 'ace-builds/src-noconflict/mode-javascript';
 import 'ace-builds/src-noconflict/theme-monokai';
-import { Modal } from 'reactstrap';
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownToggle,
+  Modal,
+} from 'reactstrap';
 import Linkify from 'react-linkify';
 import { Context } from './Context';
 import { Link, Redirect } from 'react-router-dom';
@@ -81,6 +87,7 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [originalShouldShowIframe, setShouldShowIframe] = useState(false);
   const [gifState, setGifState] = useState<GifState>('idle');
   const [showFps, setShowFps] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
 
   const [remixText, setRemixText] = useState('');
   const [hasDweetChanged, setHasDweetChanged] = useState(false);
@@ -401,44 +408,58 @@ export const DweetCard: React.FC<Props> = (props) => {
         >
           fullscreen
         </button>
-        <button
-          type="button"
-          className="btn btn-link"
-          style={optionButtonStyle(isEmptyStateDweet)}
-          title={
-            gifState === 'idle'
-              ? 'Record a GIF of this dweet'
-              : gifState === 'recording'
+        {gifState !== 'idle' && (
+          // A running recording is shown here, so it can be stopped without
+          // opening the menu
+          <button
+            type="button"
+            className="btn btn-link"
+            style={optionButtonStyle(isEmptyStateDweet)}
+            title={
+              gifState === 'recording'
                 ? 'Stop recording and save the GIF'
                 : 'Cancel creating the GIF'
-          }
-          onClick={() => {
-            if (isEmptyStateDweet || !iframe) {
-              return;
             }
-            onRecordClick();
-          }}
+            onClick={onRecordClick}
+          >
+            {gifState === 'recording' ? 'stop recording' : 'processing…'}
+          </button>
+        )}
+        <Dropdown
+          isOpen={showMoreMenu}
+          toggle={() => setShowMoreMenu(!showMoreMenu)}
+          style={{ marginLeft: 16 }}
         >
-          {gifState === 'idle'
-            ? 'record'
-            : gifState === 'recording'
-              ? 'stop recording'
-              : 'processing…'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-link"
-          style={optionButtonStyle(isEmptyStateDweet)}
-          onClick={() => {
-            if (isEmptyStateDweet) {
-              return;
-            }
-            postToIframe(showFps ? 'hideStats' : 'showStats');
-            setShowFps(!showFps);
-          }}
-        >
-          {showFps ? 'hide FPS' : 'show FPS'}
-        </button>
+          <DropdownToggle
+            tag="button"
+            type="button"
+            className="btn btn-link"
+            style={{ ...optionButtonStyle(isEmptyStateDweet), marginLeft: 0 }}
+            disabled={isEmptyStateDweet}
+            aria-label="More options"
+            title="More options"
+          >
+            ☰
+          </DropdownToggle>
+          <DropdownMenu right={true}>
+            <DropdownItem
+              style={{ color: context.theme.primary }}
+              disabled={gifState !== 'idle' || !iframe}
+              onClick={onRecordClick}
+            >
+              record GIF
+            </DropdownItem>
+            <DropdownItem
+              style={{ color: context.theme.primary }}
+              onClick={() => {
+                postToIframe(showFps ? 'hideStats' : 'showStats');
+                setShowFps(!showFps);
+              }}
+            >
+              {showFps ? 'hide FPS' : 'show FPS'}
+            </DropdownItem>
+          </DropdownMenu>
+        </Dropdown>
       </div>
       <div className="d-flex align-items-center mb-3">
         <UserView user={dweet.author} />

@@ -72,6 +72,15 @@ function renderCard() {
   return { ...result, iframe, postMessage };
 }
 
+const recordItem = () => screen.getByText('record GIF') as HTMLButtonElement;
+
+test('record and FPS are in the menu, not in the row of links', () => {
+  renderCard();
+  expect(screen.getByText('record GIF').closest('.dropdown-menu')).not.toBeNull();
+  expect(screen.getByText('show FPS').closest('.dropdown-menu')).not.toBeNull();
+  expect(screen.queryByText('stop recording')).toBeNull();
+});
+
 function messageFromIframe(iframe: HTMLIFrameElement, data: any, origin: string) {
   act(() => {
     window.dispatchEvent(
@@ -92,12 +101,14 @@ test('the iframe may download the recorded GIF', () => {
 test('record starts, stops and finishes a GIF recording', () => {
   const { iframe, postMessage } = renderCard();
 
-  fireEvent.click(screen.getByText('record'));
+  fireEvent.click(screen.getByText('record GIF'));
   expect(postMessage).toHaveBeenLastCalledWith(
     { msg: 'startGifRecord', dweetId: '7', username: 'other' },
     EMBED_ORIGIN
   );
 
+  // While recording, the menu entry is off and a stop button is shown
+  expect(recordItem().disabled).toBe(true);
   fireEvent.click(screen.getByText('stop recording'));
   expect(postMessage).toHaveBeenLastCalledWith('stopGifRecord', EMBED_ORIGIN);
   expect(screen.queryByText('processing…')).not.toBeNull();
@@ -107,13 +118,14 @@ test('record starts, stops and finishes a GIF recording', () => {
   expect(screen.queryByText('processing…')).not.toBeNull();
 
   messageFromIframe(iframe, { msg: 'finished', dweetId: '7' }, EMBED_ORIGIN);
-  expect(screen.queryByText('record')).not.toBeNull();
+  expect(screen.queryByText('processing…')).toBeNull();
+  expect(recordItem().disabled).toBe(false);
 });
 
 test('clicking while the GIF is processing cancels it', () => {
   const { postMessage } = renderCard();
 
-  fireEvent.click(screen.getByText('record'));
+  fireEvent.click(screen.getByText('record GIF'));
   fireEvent.click(screen.getByText('stop recording'));
   fireEvent.click(screen.getByText('processing…'));
 
@@ -121,13 +133,14 @@ test('clicking while the GIF is processing cancels it', () => {
     'abortGifProcessing',
     EMBED_ORIGIN
   );
-  expect(screen.queryByText('record')).not.toBeNull();
+  expect(screen.queryByText('processing…')).toBeNull();
+  expect(recordItem().disabled).toBe(false);
 });
 
 test('the iframe stays while recording, also when scrolled out of view', () => {
   const { container } = renderCard();
 
-  fireEvent.click(screen.getByText('record'));
+  fireEvent.click(screen.getByText('record GIF'));
   act(() => setVisible(false));
   expect(container.querySelector('iframe')).not.toBeNull();
 });
