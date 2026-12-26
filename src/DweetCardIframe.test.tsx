@@ -109,9 +109,10 @@ test('record starts, stops and finishes a GIF recording', () => {
 
   // While recording, the menu entry is off and a stop button is shown
   expect(recordItem().disabled).toBe(true);
+  expect(screen.getByText('stop recording').style.color).toBe('var(--red)');
   fireEvent.click(screen.getByText('stop recording'));
   expect(postMessage).toHaveBeenLastCalledWith('stopGifRecord', EMBED_ORIGIN);
-  expect(screen.queryByText('processing…')).not.toBeNull();
+  expect(screen.getByText('processing…').style.color).toBe('');
 
   // A message from somewhere else changes nothing
   messageFromIframe(iframe, { msg: 'finished' }, 'https://example.com');
