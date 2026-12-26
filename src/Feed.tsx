@@ -10,6 +10,8 @@ export interface FeedProps {
   order_by: string;
   name: string;
   period?: "week" | "month" | "year" | "all";
+  // Show the dweets the user awesomed, instead of the ones they wrote
+  awesomed?: boolean;
 }
 
 export const Feed: React.FC<
@@ -47,9 +49,10 @@ export const Feed: React.FC<
     getDweets(
       props.order_by,
       hashtag,
-      username,
+      props.awesomed ? "" : username,
       page,
-      props.period || "all"
+      props.period || "all",
+      props.awesomed ? username : ""
     ).then((data) => {
       pageState.current.current = page;
       setDweets((dweets) => {
@@ -63,6 +66,7 @@ export const Feed: React.FC<
     props.order_by,
     username,
     props.period,
+    props.awesomed,
     props.history.length,
   ]);
 
@@ -76,6 +80,9 @@ export const Feed: React.FC<
   );
 
   const pathRoot = hashtag ? "/h/" + hashtag : "/u/" + username;
+  // The sort that the bare address (/u/name or /h/tag) shows
+  const defaultSort = hashtag ? "hot" : "new";
+  const sorts = ["hot", "new", "top", ...(username ? ["awesome"] : [])];
 
   return (
     <div
@@ -118,36 +125,24 @@ export const Feed: React.FC<
                 }
               </div>
               <div style={{ marginLeft: 16, display: "flex" }}>
-                <NavLink
-                  to={`${pathRoot}/hot`}
-                  exact={true}
-                  style={{
-                    width: 48,
-                  }}
-                  activeStyle={{ fontWeight: "bold" }}
-                >
-                  hot
-                </NavLink>
-                <NavLink
-                  to={`${pathRoot}/new`}
-                  exact={true}
-                  style={{
-                    width: 48,
-                  }}
-                  activeStyle={{ fontWeight: "bold" }}
-                >
-                  new
-                </NavLink>
-                <NavLink
-                  to={`${pathRoot}/top`}
-                  exact={true}
-                  style={{
-                    width: 48,
-                  }}
-                  activeStyle={{ fontWeight: "bold" }}
-                >
-                  top
-                </NavLink>
+                {sorts.map((sort) => (
+                  <NavLink
+                    key={sort}
+                    to={`${pathRoot}/${sort}`}
+                    exact={true}
+                    isActive={(match, location) =>
+                      !!match ||
+                      (sort === defaultSort &&
+                        location.pathname.replace(/\/$/, "") === pathRoot)
+                    }
+                    style={{
+                      width: sort === "awesome" ? 80 : 48,
+                    }}
+                    activeStyle={{ fontWeight: "bold" }}
+                  >
+                    {sort}
+                  </NavLink>
+                ))}
               </div>
             </div>
           </div>

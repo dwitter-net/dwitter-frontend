@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="Dwitter is a social network for building and sharing visual javascript demos limited to 140 characters."
     />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <!--
@@ -16,6 +16,21 @@
     -->
     <link rel="manifest" href="/manifest.json" />
     <title>Dwitter - javascript demos in 140 characters</title>
+    <!-- Google Analytics, on the live site only (not on localhost) -->
+    <script>
+      if (/(^|\.)dwitter\.net$/.test(location.hostname)) {
+        var gtagScript = document.createElement('script');
+        gtagScript.async = true;
+        gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-W4ZQKS6CWW';
+        document.head.appendChild(gtagScript);
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-W4ZQKS6CWW');
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

@@ -30,6 +30,24 @@ import { AwesomeButton } from './AwesomeButton';
 
 hljs.registerLanguage('js', javascriptHLJS);
 
+// The dweet iframe only accepts messages from origins it knows, and we only
+// send to (and listen to) the origin that serves the dweets
+const embedOrigin = new URL(
+  import.meta.env.REACT_APP_API_EMBED_BASE_URL,
+  window.location.href
+).origin;
+
+type GifState = 'idle' | 'recording' | 'processing';
+
+const optionButtonStyle = (isEmptyStateDweet: boolean): React.CSSProperties => ({
+  marginLeft: 16,
+  padding: 0,
+  border: 'none',
+  ...(isEmptyStateDweet
+    ? { background: 'var(--blue)', borderRadius: 4, opacity: 0.33 }
+    : {}),
+});
+
 interface Props {
   dweet: Dweet | null;
 }
@@ -61,6 +79,8 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [updatedDweet, setUpdatedDweet] = useState<Dweet | null>(null);
   const [replyText, setReplyText] = useState('');
   const [originalShouldShowIframe, setShouldShowIframe] = useState(false);
+  const [gifState, setGifState] = useState<GifState>('idle');
+  const [showFps, setShowFps] = useState(false);
 
   const [remixText, setRemixText] = useState('');
   const [hasDweetChanged, setHasDweetChanged] = useState(false);
@@ -71,7 +91,10 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [context] = useContext(Context);
 
   const isEmptyStateDweet = props.dweet === null;
-  const shouldShowIframe = originalShouldShowIframe && !isEmptyStateDweet;
+  // The iframe is removed when it scrolls out of view, except during a GIF
+  // recording, which lives inside the iframe
+  const shouldShowIframe =
+    (originalShouldShowIframe || gifState !== 'idle') && !isEmptyStateDweet;
 
   useEffect(() => {
     if (!iframeContainer) {
@@ -92,15 +115,16 @@ export const DweetCard: React.FC<Props> = (props) => {
       if (event.source !== iframe?.contentWindow) {
         return;
       }
-      if (
-        event.origin !== 'http://dweet.localhost:8000' &&
-        event.origin !== 'https://dweet.dwitter.net'
-      ) {
+      if (event.origin !== embedOrigin) {
         return;
       }
 
       if (event.data.type === 'error') {
         setError(event.data.error);
+      }
+      if (event.data.msg === 'finished') {
+        // The iframe has encoded the GIF and started the download
+        setGifState('idle');
       }
     };
 
@@ -108,6 +132,27 @@ export const DweetCard: React.FC<Props> = (props) => {
     // clean up
     return () => window.removeEventListener('message', handler);
   }, [iframe]);
+
+  const postToIframe = (message: unknown) => {
+    iframe?.contentWindow?.postMessage(message, embedOrigin);
+  };
+
+  const onRecordClick = () => {
+    if (gifState === 'idle') {
+      postToIframe({
+        msg: 'startGifRecord',
+        dweetId: String(dweet.id),
+        username: dweet.author.username,
+      });
+      setGifState('recording');
+    } else if (gifState === 'recording') {
+      postToIframe('stopGifRecord');
+      setGifState('processing');
+    } else {
+      postToIframe('abortGifProcessing');
+      setGifState('idle');
+    }
+  };
 
   const [showShareModal, setShowShareModal] = useState(false);
   const [showRemixListModal, setShowRemixListModal] = useState(false);
@@ -227,7 +272,15 @@ export const DweetCard: React.FC<Props> = (props) => {
                 `${import.meta.env.REACT_APP_API_EMBED_BASE_URL}id/${dweet.id}` +
                 `?${isNSFW ? 'spoiler' : 'autoplay'}=true&code=${encodedCode}`
               }
-              sandbox="allow-same-origin allow-scripts"
+              // allow-downloads: the iframe saves the recorded GIF
+              sandbox="allow-same-origin allow-scripts allow-downloads"
+              onLoad={() => {
+                // A (re)loaded iframe has lost any recording and shows no FPS
+                setGifState('idle');
+                if (showFps) {
+                  postToIframe('showStats');
+                }
+              }}
               style={{
                 width: '100%',
                 height: '100%',
@@ -242,6 +295,7 @@ export const DweetCard: React.FC<Props> = (props) => {
         style={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
           marginBottom: 32,
         }}
       >
@@ -346,6 +400,44 @@ export const DweetCard: React.FC<Props> = (props) => {
           }}
         >
           fullscreen
+        </button>
+        <button
+          type="button"
+          className="btn btn-link"
+          style={optionButtonStyle(isEmptyStateDweet)}
+          title={
+            gifState === 'idle'
+              ? 'Record a GIF of this dweet'
+              : gifState === 'recording'
+                ? 'Stop recording and save the GIF'
+                : 'Cancel creating the GIF'
+          }
+          onClick={() => {
+            if (isEmptyStateDweet || !iframe) {
+              return;
+            }
+            onRecordClick();
+          }}
+        >
+          {gifState === 'idle'
+            ? 'record'
+            : gifState === 'recording'
+              ? 'stop recording'
+              : 'processing…'}
+        </button>
+        <button
+          type="button"
+          className="btn btn-link"
+          style={optionButtonStyle(isEmptyStateDweet)}
+          onClick={() => {
+            if (isEmptyStateDweet) {
+              return;
+            }
+            postToIframe(showFps ? 'hideStats' : 'showStats');
+            setShowFps(!showFps);
+          }}
+        >
+          {showFps ? 'hide FPS' : 'show FPS'}
         </button>
       </div>
       <div className="d-flex align-items-center mb-3">
