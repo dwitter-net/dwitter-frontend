@@ -16,14 +16,17 @@ export const LoginForm = (props: Props) => {
   const [error, setError] = useState<{
     username?: string[];
     password?: string[];
-    non_field_errors: string[];
+    non_field_errors?: string[];
+    // Set when the request itself is refused, e.g. too many login attempts
+    detail?: string;
   } | null>(null);
 
   return (
     <form
       noValidate={true}
       className={
-        isLoading || (error && !error.non_field_errors?.length)
+        isLoading ||
+        (error && !error.non_field_errors?.length && !error.detail)
           ? 'was-validated'
           : 'needs-validation'
       }
@@ -46,7 +49,13 @@ export const LoginForm = (props: Props) => {
           setPassword('');
           props.onLogin();
         } catch (e) {
-          setError(e);
+          // A failed login is an object from the API; anything else (the
+          // network is down, the answer is not JSON) gets a general message
+          setError(
+            e && typeof e === 'object' && !(e instanceof Error)
+              ? e
+              : { detail: 'Could not log in. Please try again later.' }
+          );
         } finally {
           setIsLoading(false);
         }
@@ -92,8 +101,10 @@ export const LoginForm = (props: Props) => {
         </div>
       )}
 
-      {error && error.non_field_errors && (
-        <div className="alert alert-danger">{error.non_field_errors}</div>
+      {error && (error.non_field_errors || error.detail) && (
+        <div className="alert alert-danger">
+          {error.non_field_errors || error.detail}
+        </div>
       )}
 
       <div
