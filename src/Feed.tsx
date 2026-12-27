@@ -6,6 +6,7 @@ import { Context } from "./Context";
 import { Helmet } from "react-helmet";
 import { pageMaxWidth } from "./Context";
 import { SearchBox } from "./SearchBox";
+import { ThemeBanner } from "./ThemeBanner";
 
 export interface FeedProps {
   order_by: string;
@@ -169,44 +170,7 @@ export const Feed: React.FC<
             </div>
           </div>
         ) : (
-          <div
-            className="card text-center mb-3 px-3"
-            style={{
-              paddingTop: 4,
-              paddingBottom: 4,
-              display: "flex",
-              color: "white",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <Link
-              to="/h/cavern/top"
-              href="#"
-              style={{ fontWeight: "bold", padding: "12px 16px 16px 16px" }}
-            >
-              #cavern
-            </Link>
-            <div
-              style={{
-                background: context.theme.secondaryBackgroundColor,
-                color: context.theme.secondaryTextColor,
-                marginTop: -4,
-                marginBottom: -4,
-                marginLeft: -16,
-                marginRight: -16,
-                paddingTop: 4,
-                paddingBottom: 4,
-                paddingRight: 16,
-                paddingLeft: 16,
-                alignSelf: "stretch",
-                textAlign: "center",
-              }}
-            >
-              Theme challenge of the month
-            </div>
-          </div>
+          <ThemeBanner />
         )}
 
         {dweets.length === 0 && !(isSearch && !search) && (

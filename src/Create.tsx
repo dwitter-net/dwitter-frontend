@@ -5,6 +5,7 @@ import { postDweet } from './api';
 import { getDweetLength } from './utils';
 import { DraftsPanel } from './DraftsPanel';
 import { clearAutosave } from './drafts';
+import { ThemeBanner } from './ThemeBanner';
 
 const defaultDweet = `c.width=1920 // clear the canvas
 for(i=0;i<9;i++)
@@ -17,6 +18,7 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
     <div className="container-fluid" id="new-dweet">
       <div className="row mt-3">
         <div className="col dweet-view-col">
+          <ThemeBanner />
           <div className="card p-3">
             <div
               style={{
