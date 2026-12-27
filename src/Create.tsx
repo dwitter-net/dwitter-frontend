@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
+import Switch from 'react-switch';
 import AceEditor from 'react-ace';
 import { RouteComponentProps, NavLink } from 'react-router-dom';
 import { postDweet } from './api';
-import { getDweetLength } from './utils';
+import {
+  compressCode,
+  getDweetLength,
+  getUncompressedCode,
+  isCodeCompressed,
+} from './utils';
+import { Context } from './Context';
 import { DraftsPanel } from './DraftsPanel';
 import { clearAutosave } from './drafts';
 
@@ -13,6 +20,26 @@ x.fillRect(400+i*100+S(t)*300,400,50,200) // draw 50x200 rects`;
 export const Create: React.FC<RouteComponentProps> = (props) => {
   const [code, setCode] = useState(defaultDweet);
   const [comment, setComment] = useState('');
+  const [compressError, setCompressError] = useState('');
+  const [context] = useContext(Context);
+  const length = getDweetLength(code);
+
+  const toggleCompressed = () => {
+    if (isCodeCompressed(code)) {
+      setCompressError('');
+      setCode(getUncompressedCode(code, setCompressError));
+      return;
+    }
+    const compressed = compressCode(code);
+    try {
+      // Compressed code that cannot be put in an address cannot be run or posted
+      encodeURIComponent(compressed);
+      setCompressError('');
+      setCode(compressed);
+    } catch (e) {
+      setCompressError('An error occurred while trying to compress the code');
+    }
+  };
   return (
     <div className="container-fluid" id="new-dweet">
       <div className="row mt-3">
@@ -77,6 +104,35 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
                   tabSize={2}
                 />
               </div>
+            </div>
+            <div
+              className="d-flex align-items-center mt-3"
+              style={{ color: 'gray', fontFamily: 'monospace' }}
+            >
+              <span style={length > 140 ? { color: '#e55' } : undefined}>
+                {length}/140
+              </span>
+              {compressError && (
+                <span className="ml-3" style={{ color: '#e55' }}>
+                  {compressError}
+                </span>
+              )}
+              <label
+                className="d-flex align-items-center ml-auto"
+                style={{ margin: 0, cursor: 'pointer' }}
+              >
+                <span className="mr-3">Compressed</span>
+                <Switch
+                  onColor={context.theme.primary}
+                  offColor={context.theme.switchOffBackgroundColor}
+                  height={16}
+                  width={40}
+                  checkedIcon={<span />}
+                  uncheckedIcon={<span />}
+                  checked={isCodeCompressed(code)}
+                  onChange={toggleCompressed}
+                />
+              </label>
             </div>
           </div>
         </div>
