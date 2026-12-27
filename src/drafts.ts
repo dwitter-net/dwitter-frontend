@@ -1,3 +1,5 @@
+import { storage } from './storage';
+
 // Drafts for the new-dweet editor, kept in this browser's localStorage.
 // Same keys and format as the drafts of the Django frontend (lionleaf/dwitter#548).
 
@@ -18,7 +20,7 @@ const STORAGE_DRAFTS = 'dwitter:drafts';
 
 function readJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = storage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch {
     // localStorage disabled or the value is not JSON
@@ -28,7 +30,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 function writeJson(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    storage.setItem(key, JSON.stringify(value));
   } catch {
     // localStorage full or disabled
   }
@@ -47,7 +49,7 @@ export function writeAutosave(code: string) {
 
 export function clearAutosave() {
   try {
-    localStorage.removeItem(STORAGE_AUTOSAVE);
+    storage.removeItem(STORAGE_AUTOSAVE);
   } catch {
     // localStorage disabled
   }

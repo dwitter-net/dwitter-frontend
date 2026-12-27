@@ -1,3 +1,5 @@
+import { storage } from './storage';
+
 export interface User {
   id: number;
   username: string;
@@ -53,7 +55,7 @@ export interface ApiList<T> {
 const credentials: RequestCredentials = 'omit';
 
 async function get(path: string) {
-  const token = localStorage.getItem('token');
+  const token = storage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     credentials,
     headers: {
@@ -62,7 +64,7 @@ async function get(path: string) {
     },
   });
   if (token && response.status === 401) {
-    localStorage.removeItem('token');
+    storage.removeItem('token');
   }
   if (!response.ok) {
     throw await response.json();
@@ -71,7 +73,7 @@ async function get(path: string) {
 }
 
 async function post(path: string, options: { data?: any }) {
-  const token = localStorage.getItem('token');
+  const token = storage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     credentials,
     method: 'post',
@@ -83,7 +85,7 @@ async function post(path: string, options: { data?: any }) {
     },
   });
   if (token && response.status === 401) {
-    localStorage.removeItem('token');
+    storage.removeItem('token');
   }
   if (!response.ok) {
     throw await response.json();
@@ -92,7 +94,7 @@ async function post(path: string, options: { data?: any }) {
 }
 
 async function del(path: string) {
-  const token = localStorage.getItem('token');
+  const token = storage.getItem('token');
   const response = await fetch(import.meta.env.REACT_APP_API_BASE_URL + path, {
     credentials,
     method: 'delete',
@@ -103,7 +105,7 @@ async function del(path: string) {
     },
   });
   if (token && response.status === 401) {
-    localStorage.removeItem('token');
+    storage.removeItem('token');
   }
   if (!response.ok) {
     throw await response.json();
@@ -197,8 +199,8 @@ const SESSION_HANDOVER_KEY = 'sessionHandoverDone';
 // browser: otherwise logging out here would be undone on the next page load.
 export async function takeOverDjangoSession(): Promise<LoggedInUser | null> {
   if (
-    localStorage.getItem('token') ||
-    localStorage.getItem(SESSION_HANDOVER_KEY)
+    storage.getItem('token') ||
+    storage.getItem(SESSION_HANDOVER_KEY)
   ) {
     return null;
   }
@@ -220,14 +222,14 @@ export async function takeOverDjangoSession(): Promise<LoggedInUser | null> {
     // Network error: try again on the next visit
     return null;
   }
-  localStorage.setItem(SESSION_HANDOVER_KEY, '1');
+  storage.setItem(SESSION_HANDOVER_KEY, '1');
   if (!response.ok) {
     return null;
   }
   const data = await response.json();
-  localStorage.setItem('token', data.token);
+  storage.setItem('token', data.token);
   const user = await getLoggedInUser();
-  localStorage.setItem('user', JSON.stringify(user));
+  storage.setItem('user', JSON.stringify(user));
   return user;
 }
 

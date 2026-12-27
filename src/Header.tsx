@@ -3,6 +3,7 @@ import { topBarMaxWidth, Context } from './Context';
 import { Dropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
 import { Link, useLocation, NavLink } from 'react-router-dom';
 import { UserView } from './UserView';
+import { storage } from './storage';
 
 export const Header: React.FC<{}> = (props) => {
   const [isUserMenuDropdownOpen, setIsUserMenuDropdownOpen] = useState(false);
@@ -320,10 +321,10 @@ export const Header: React.FC<{}> = (props) => {
                 to={'/'}
                 onClick={(e) => {
                   e.preventDefault();
-                  localStorage.removeItem('token');
-                  localStorage.removeItem('user');
+                  storage.removeItem('token');
+                  storage.removeItem('user');
                   // Do not log in again from a Django session cookie
-                  localStorage.setItem('sessionHandoverDone', '1');
+                  storage.setItem('sessionHandoverDone', '1');
                   window.location.href = '/';
                 }}
               >
