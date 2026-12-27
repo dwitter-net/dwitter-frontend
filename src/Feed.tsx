@@ -5,6 +5,7 @@ import { Link, RouteComponentProps, NavLink } from "react-router-dom";
 import { Context } from "./Context";
 import { Helmet } from "react-helmet";
 import { pageMaxWidth } from "./Context";
+import { SearchBox } from "./SearchBox";
 
 export interface FeedProps {
   order_by: string;
@@ -12,6 +13,9 @@ export interface FeedProps {
   period?: "week" | "month" | "year" | "all";
   // Show the dweets the user awesomed, instead of the ones they wrote
   awesomed?: boolean;
+  // Show the dweets that match this text, with a search box above them.
+  // An empty text shows only the search box.
+  search?: string;
 }
 
 export const Feed: React.FC<
@@ -46,14 +50,22 @@ export const Feed: React.FC<
     observer.observe(infiniteScrollSensorDiv);
   }, [infiniteScrollSensorDiv]);
 
+  const isSearch = props.search !== undefined;
+  const search = (props.search || "").trim();
+
   useEffect(() => {
+    if (isSearch && !search) {
+      // Nothing to search for yet
+      return;
+    }
     getDweets(
       props.order_by,
       hashtag,
       props.awesomed ? "" : username,
       page,
       props.period || "all",
-      props.awesomed ? username : ""
+      props.awesomed ? username : "",
+      search
     ).then((data) => {
       pageState.current.current = page;
       setDweets((dweets) => {
@@ -68,6 +80,8 @@ export const Feed: React.FC<
     username,
     props.period,
     props.awesomed,
+    isSearch,
+    search,
     props.history.length,
   ]);
 
@@ -106,7 +120,14 @@ export const Feed: React.FC<
           flexDirection: "column",
         }}
       >
-        {hashtag || username ? (
+        {isSearch ? (
+          <SearchBox
+            initialText={search}
+            onSearch={(text) =>
+              props.history.push("/search?q=" + encodeURIComponent(text))
+            }
+          />
+        ) : hashtag || username ? (
           <div className="card text-center mb-3 p-3">
             <div className="d-flex align-items-center">
               <div
@@ -188,7 +209,13 @@ export const Feed: React.FC<
           </div>
         )}
 
-        {dweets.length === 0 && <DweetCard dweet={null} />}
+        {dweets.length === 0 && !(isSearch && !search) && (
+          <DweetCard dweet={null} />
+        )}
+
+        {isSearch && dweets.length > 0 && dweets.flat().length === 0 && (
+          <div className="card p-3 text-center">No dweets found.</div>
+        )}
 
         {dweets.flat().map((dweet) => (
           <DweetCard key={dweet.id} dweet={dweet} />

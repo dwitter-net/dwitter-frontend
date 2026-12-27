@@ -111,6 +111,24 @@ const UserSettings = (props: RouteComponentProps<{ username: string }>) => {
   return <Settings {...props} />;
 };
 
+// Search results, most awesomed first. The key gives every search text its
+// own feed, so results of an earlier search are not mixed in.
+const SearchFeed = (props: RouteComponentProps) => {
+  const text = (
+    new URLSearchParams(props.location.search).get('q') || ''
+  ).trim();
+  return (
+    <Feed
+      key={text}
+      name={text ? 'Search: ' + text : 'Search'}
+      order_by="-awesome_count"
+      period="all"
+      search={text}
+      {...props}
+    />
+  );
+};
+
 interface LoginRequest {
   reason: string;
   nextAction: string;
@@ -258,6 +276,7 @@ function App() {
               )}
             />
             <Route path="/random" exact={true} component={RandomFeed} />
+            <Route path="/search" exact={true} component={SearchFeed} />
             <Route
               path="/h/:hashtag/top"
               exact={true}

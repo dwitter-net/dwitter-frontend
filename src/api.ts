@@ -117,7 +117,8 @@ export async function getDweets(
   username: string,
   page: number,
   period: 'week' | 'month' | 'year' | 'all',
-  awesomed_by: string = ''
+  awesomed_by: string = '',
+  search: string = ''
 ): Promise<ApiList<Dweet>> {
   const now = new Date();
   let posted_after = '';
@@ -137,7 +138,9 @@ export async function getDweets(
       hashtag
     )}&posted_after=${encodeURIComponent(
       posted_after
-    )}&awesomed_by=${encodeURIComponent(awesomed_by)}`
+    )}&awesomed_by=${encodeURIComponent(
+      awesomed_by
+    )}&search=${encodeURIComponent(search)}`
   );
 }
 
