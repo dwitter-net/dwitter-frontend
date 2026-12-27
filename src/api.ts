@@ -111,6 +111,20 @@ async function del(path: string) {
   return await response;
 }
 
+export interface MonthlyTheme {
+  month: string;
+  title: string;
+  hashtag: string;
+  description: string;
+}
+
+export async function getThemes(): Promise<{
+  current: MonthlyTheme | null;
+  past: MonthlyTheme[];
+}> {
+  return get('themes/');
+}
+
 export async function getDweets(
   order_by: string,
   hashtag: string,
