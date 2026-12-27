@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { RouteComponentProps } from "react-router-dom";
 import { UserView } from "./UserView";
 import { Helmet } from "react-helmet";
-import { Context, pageMaxWidth, themes } from "./Context";
+import { Context, pageMaxWidth, themeForMode } from "./Context";
 import { SetEmailForm } from "./SetEmailForm";
 import { SetPasswordForm } from "./SetPasswordForm";
 
@@ -58,15 +58,7 @@ export const Settings: React.FC<RouteComponentProps> = () => {
                 id={"theme-mode-" + mode.key}
                 onChange={() => {
                   window.localStorage.setItem("themeMode", mode.key);
-                  let themeMode = mode.key;
-                  if (themeMode === "automatic") {
-                    themeMode = window.matchMedia(
-                      "(prefers-colors-scheme: dark)"
-                    ).matches
-                      ? "dark"
-                      : "light";
-                  }
-                  setContext({ theme: themes[themeMode] });
+                  setContext({ theme: themeForMode(mode.key) });
                 }}
               />
               <label

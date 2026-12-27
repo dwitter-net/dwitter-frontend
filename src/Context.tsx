@@ -61,6 +61,16 @@ export const themes: { [key: string]: Theme } = {
   },
 };
 
+// The theme for a stored mode: 'light', 'dark' or 'automatic' (follow the OS)
+export function themeForMode(mode: string): Theme {
+  if (mode === 'automatic') {
+    mode = window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+  return themes[mode] || themes.light;
+}
+
 export const topBarMaxWidth = 960;
 export const pageMaxWidth = 600 + 32;
 

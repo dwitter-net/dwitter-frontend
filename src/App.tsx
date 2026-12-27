@@ -13,7 +13,7 @@ import {
 import { Feed, FeedProps } from './Feed';
 import { Login } from './Login';
 import { Register } from "./Register";
-import { AppContext, Context, themes } from './Context';
+import { AppContext, Context, themeForMode } from './Context';
 import { About } from './About';
 import { Modal } from 'reactstrap';
 import { Create } from './Create';
@@ -123,15 +123,10 @@ function App() {
   const [currentLoginRequest, setCurrentLoginRequest] =
     useState<LoginRequest | null>(null);
 
-  let themeMode = localStorage.getItem('themeMode') || 'automatic';
-  if (themeMode === 'automatic') {
-    themeMode = window.matchMedia('(prefers-colors-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-  }
+  const themeMode = localStorage.getItem('themeMode') || 'automatic';
 
   const [context, setContext] = useState<AppContext>({
-    theme: themes[themeMode],
+    theme: themeForMode(themeMode),
     user: JSON.parse(localStorage.getItem('user') || 'null'),
     requireLogin: async (options: { reason: string; nextAction: string }) => {
       if (localStorage.getItem('user')) {
