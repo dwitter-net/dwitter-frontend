@@ -52,6 +52,11 @@ export const Header: React.FC<{}> = (props) => {
       width: 80,
     },
     {
+      name: 'search',
+      to: '/search',
+      width: 80,
+    },
+    {
       name: 'about',
       to: '/about',
       width: 80,
