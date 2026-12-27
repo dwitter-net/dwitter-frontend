@@ -594,10 +594,13 @@ export const DweetCard: React.FC<Props> = (props) => {
           >
             {newDweetRedirect && <Redirect to={newDweetRedirect} />}
             <div
-              className={remixText ? 'shadow-primary border-radius' : ''}
+              // An input group puts the button next to the input, so a long
+              // text never ends up underneath it
+              className={
+                'input-group' + (remixText ? ' shadow-primary border-radius' : '')
+              }
               style={{
-                position: 'relative',
-                display: hasCodeBeenFocused ? 'block' : 'none',
+                display: hasCodeBeenFocused ? 'flex' : 'none',
               }}
             >
               <input
@@ -605,7 +608,6 @@ export const DweetCard: React.FC<Props> = (props) => {
                 disabled={isEmptyStateDweet}
                 ref={inputRef}
                 style={{
-                  paddingRight: 64,
                   background: 'transparent',
                   color: 'white',
                   borderColor: 'gray',
@@ -620,9 +622,7 @@ export const DweetCard: React.FC<Props> = (props) => {
                 value={remixText}
                 onChange={(e) => setRemixText(e.target.value)}
               />
-              <div
-                style={{ position: 'absolute', right: 0, top: 0, bottom: 0 }}
-              >
+              <div className="input-group-append">
                 <button
                   style={{
                     borderTopLeftRadius: 0,
@@ -724,19 +724,19 @@ export const DweetCard: React.FC<Props> = (props) => {
         }}
       >
         <div
-          className={replyText ? 'shadow-primary border-radius' : ''}
-          style={{ position: 'relative' }}
+          className={
+            'input-group' + (replyText ? ' shadow-primary border-radius' : '')
+          }
         >
           <input
             type="text"
             disabled={isEmptyStateDweet}
             ref={inputRef}
-            style={{ paddingRight: 64 }}
             className="form-control"
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
           />
-          <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0 }}>
+          <div className="input-group-append">
             <button
               style={{
                 borderTopLeftRadius: 0,
