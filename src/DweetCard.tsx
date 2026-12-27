@@ -88,6 +88,8 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [gifState, setGifState] = useState<GifState>('idle');
   const [showFps, setShowFps] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  // Changing the key makes React replace the iframe, which restarts the dweet
+  const [iframeKey, setIframeKey] = useState(0);
 
   const [remixText, setRemixText] = useState('');
   const [hasDweetChanged, setHasDweetChanged] = useState(false);
@@ -273,6 +275,7 @@ export const DweetCard: React.FC<Props> = (props) => {
         >
           {shouldShowIframe && (
             <iframe
+              key={iframeKey}
               ref={setIframe}
               title={'dweet_' + dweet.id}
               src={
@@ -446,6 +449,14 @@ export const DweetCard: React.FC<Props> = (props) => {
             ☰
           </DropdownToggle>
           <DropdownMenu right={true}>
+            <DropdownItem
+              style={{ color: context.theme.primary }}
+              // A restart would throw away a running recording
+              disabled={gifState !== 'idle' || !iframe}
+              onClick={() => setIframeKey(iframeKey + 1)}
+            >
+              restart
+            </DropdownItem>
             <DropdownItem
               style={{ color: context.theme.primary }}
               disabled={gifState !== 'idle' || !iframe}
