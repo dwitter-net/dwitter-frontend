@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { Context } from './Context';
 import { register, login, getLoggedInUser } from './api';
+import { storage } from './storage';
 
 interface Props {
   onLogin: () => void;
@@ -36,10 +37,10 @@ export const RegisterForm = (props: Props) => {
         try {
           await register(username, email, password, password2);
           const login_data = await login(username, password);
-          localStorage.setItem('token', login_data.token);
+          storage.setItem('token', login_data.token);
           const user = await getLoggedInUser();
           setContext({ user });
-          localStorage.setItem('user', JSON.stringify(user));
+          storage.setItem('user', JSON.stringify(user));
           setUsername('');
           setPassword('');
           setEmail('');

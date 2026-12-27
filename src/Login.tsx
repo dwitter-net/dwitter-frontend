@@ -3,9 +3,10 @@ import { Redirect, RouteComponentProps } from 'react-router-dom';
 import { LoginForm } from './LoginForm';
 import { Helmet } from 'react-helmet';
 import { pageMaxWidth } from './Context';
+import { storage } from './storage';
 
 export const Login: React.FC<RouteComponentProps> = (props) => {
-  if (localStorage.getItem('user')) {
+  if (storage.getItem('user')) {
     return <Redirect to={'/'} />;
   }
 

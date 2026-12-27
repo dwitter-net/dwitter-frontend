@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import React, { useState, useContext } from 'react';
 import { Context } from './Context';
 import { login, getLoggedInUser } from './api';
+import { storage } from './storage';
 
 interface Props {
   onLogin: () => void;
@@ -41,10 +42,10 @@ export const LoginForm = (props: Props) => {
         setIsLoading(true);
         try {
           const data = await login(username, password);
-          localStorage.setItem('token', data.token);
+          storage.setItem('token', data.token);
           const user = await getLoggedInUser();
           setContext({ user });
-          localStorage.setItem('user', JSON.stringify(user));
+          storage.setItem('user', JSON.stringify(user));
           setUsername('');
           setPassword('');
           props.onLogin();

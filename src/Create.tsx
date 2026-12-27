@@ -13,6 +13,7 @@ import { Context } from './Context';
 import { DraftsPanel } from './DraftsPanel';
 import { clearAutosave } from './drafts';
 import { ThemeBanner } from './ThemeBanner';
+import { storage } from './storage';
 
 const defaultDweet = `c.width=1920 // clear the canvas
 for(i=0;i<9;i++)
@@ -169,7 +170,7 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
                 props.history.push('/d/' + dweet.id);
               }}
             >
-              {localStorage.getItem('user') ? (
+              {storage.getItem('user') ? (
                 <>
                   <div style={{ flex: 1 }}>
                     <label htmlFor="title">Title</label>

@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet";
 import { Context, pageMaxWidth, themeForMode } from "./Context";
 import { SetEmailForm } from "./SetEmailForm";
 import { SetPasswordForm } from "./SetPasswordForm";
+import { storage } from "./storage";
 
 export const Settings: React.FC<RouteComponentProps> = () => {
   const [context, setContext] = useContext(Context);
@@ -50,14 +51,14 @@ export const Settings: React.FC<RouteComponentProps> = () => {
                 className="custom-control-input"
                 checked={
                   mode.key ===
-                  (window.localStorage.getItem("themeMode") || "automatic")
+                  (storage.getItem("themeMode") || "automatic")
                 }
                 type="radio"
                 name="theme-mode"
                 value={mode.key}
                 id={"theme-mode-" + mode.key}
                 onChange={() => {
-                  window.localStorage.setItem("themeMode", mode.key);
+                  storage.setItem("themeMode", mode.key);
                   setContext({ theme: themeForMode(mode.key) });
                 }}
               />

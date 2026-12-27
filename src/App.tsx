@@ -24,6 +24,7 @@ import { Helmet } from 'react-helmet';
 import { Header } from './Header';
 import { NotFound } from './NotFound';
 import { takeOverDjangoSession } from './api';
+import { storage } from './storage';
 
 const NewFeed = (props: RouteComponentProps) => (
   <Feed name="New dweets" order_by="-posted" period="all" {...props} />
@@ -141,13 +142,13 @@ function App() {
   const [currentLoginRequest, setCurrentLoginRequest] =
     useState<LoginRequest | null>(null);
 
-  const themeMode = localStorage.getItem('themeMode') || 'automatic';
+  const themeMode = storage.getItem('themeMode') || 'automatic';
 
   const [context, setContext] = useState<AppContext>({
     theme: themeForMode(themeMode),
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: JSON.parse(storage.getItem('user') || 'null'),
     requireLogin: async (options: { reason: string; nextAction: string }) => {
-      if (localStorage.getItem('user')) {
+      if (storage.getItem('user')) {
         return;
       }
       if (currentLoginRequest) {
