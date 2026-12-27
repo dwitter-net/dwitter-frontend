@@ -22,7 +22,8 @@ export const Feed: React.FC<
   const [page, setPage] = useState(0);
   const [stats, setStats] = useState<Stats>({awesome_count: 0, dweet_count: 0});
 
-  const hashtag = props.match.params.hashtag || "";
+  // Hashtags are stored in lower case, so /h/C64 is the same page as /h/c64
+  const hashtag = (props.match.params.hashtag || "").toLowerCase();
   const username = props.match.params.username || "";
   const infiniteScrollSensorDivRef = useRef<HTMLDivElement>(null);
   const infiniteScrollSensorDiv = infiniteScrollSensorDivRef.current;
