@@ -3,6 +3,8 @@ import AceEditor from 'react-ace';
 import { RouteComponentProps, NavLink } from 'react-router-dom';
 import { postDweet } from './api';
 import { getDweetLength } from './utils';
+import { DraftsPanel } from './DraftsPanel';
+import { clearAutosave } from './drafts';
 
 const defaultDweet = `c.width=1920 // clear the canvas
 for(i=0;i<9;i++)
@@ -81,9 +83,22 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
       </div>
 
       <div className="row mt-3">
+        <div className="col">
+          <div className="card p-3">
+            <DraftsPanel
+              code={code}
+              defaultCode={defaultDweet}
+              onLoad={setCode}
+            />
+          </div>
+        </div>
         <div
           className="col"
-          style={{ justifyContent: 'flex-end', display: 'flex' }}
+          style={{
+            justifyContent: 'flex-end',
+            alignItems: 'flex-start',
+            display: 'flex',
+          }}
         >
           <div className="card p-3" style={{ maxWidth: 400 }}>
             <form
@@ -91,6 +106,8 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
               onSubmit={async (e) => {
                 e.preventDefault();
                 const dweet = await postDweet(code, comment);
+                // It is posted, so there is nothing unsaved left to restore
+                clearAutosave();
                 props.history.push('/d/' + dweet.id);
               }}
             >
@@ -121,7 +138,8 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
                   <NavLink to="/accounts/register">register</NavLink>) to post a
                   dweet.
                   <br />
-                  Copy-paste the code somewhere safe to save it meanwhile.
+                  Your code is saved in this browser meanwhile, and offered
+                  back when you return to this page.
                 </p>
               )}
             </form>
