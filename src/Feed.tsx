@@ -7,6 +7,7 @@ import { Helmet } from "react-helmet";
 import { pageMaxWidth } from "./Context";
 import { SearchBox } from "./SearchBox";
 import { ThemeBanner } from "./ThemeBanner";
+import { Hotkeys } from "./Hotkeys";
 
 export interface FeedProps {
   order_by: string;
@@ -33,6 +34,9 @@ export const Feed: React.FC<
   const infiniteScrollSensorDivRef = useRef<HTMLDivElement>(null);
   const infiniteScrollSensorDiv = infiniteScrollSensorDivRef.current;
   const [context] = useContext(Context);
+  const dweetListRef = useRef<HTMLDivElement>(null);
+  // The dweet that the keyboard shortcuts act on
+  const [currentDweetId, setCurrentDweetId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!infiniteScrollSensorDiv) {
@@ -112,6 +116,7 @@ export const Feed: React.FC<
         <title>{props.name}</title>
       </Helmet>
       <div
+        ref={dweetListRef}
         style={{
           maxWidth: pageMaxWidth,
           width: "100%",
@@ -182,9 +187,20 @@ export const Feed: React.FC<
         )}
 
         {dweets.flat().map((dweet) => (
-          <DweetCard key={dweet.id} dweet={dweet} />
+          <div
+            key={dweet.id}
+            data-dweet-id={dweet.id}
+            className={dweet.id === currentDweetId ? "current-dweet" : ""}
+          >
+            <DweetCard dweet={dweet} />
+          </div>
         ))}
       </div>
+      <Hotkeys
+        container={dweetListRef}
+        currentDweetId={currentDweetId}
+        onCurrentDweetChange={setCurrentDweetId}
+      />
       <div
         ref={infiniteScrollSensorDivRef}
         style={{
