@@ -331,11 +331,27 @@ export async function getNotifications(): Promise<{
   return get('notifications/');
 }
 
-// Marks the notifications up to and including this one as read
-export async function markNotificationsRead(
+// Marks as read the notifications up to and including upTo, or only the one with this id
+export async function markNotificationsRead(which: {
+  upTo?: number;
+  id?: number;
+}): Promise<{ unread_count: number }> {
+  return post('notifications/mark_read/', {
+    data: { up_to: which.upTo, id: which.id },
+  });
+}
+
+// Deletes the notifications up to and including this one
+export async function clearNotifications(
   upTo: number
 ): Promise<{ unread_count: number }> {
-  return post('notifications/mark_read/', { data: { up_to: upTo } });
+  return post('notifications/clear/', { data: { up_to: upTo } });
+}
+
+export async function deleteNotification(
+  id: number
+): Promise<{ unread_count: number }> {
+  return (await del(`notifications/${id}/`)).json();
 }
 
 export async function postDweet(

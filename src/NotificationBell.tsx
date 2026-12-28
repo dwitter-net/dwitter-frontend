@@ -1,7 +1,15 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { Dropdown, DropdownMenu, DropdownToggle } from 'reactstrap';
 import {
+  clearNotifications,
+  deleteNotification,
   getNotifications,
   getUnreadNotificationCount,
   markNotificationsRead,
@@ -33,7 +41,8 @@ export function timeAgo(created: string, now: number = Date.now()) {
 }
 
 // The bell in the header: a badge with the number of unread notifications, and a
-// list of the latest ones that opens on a click. Opening the list marks them read.
+// list of the latest ones that opens on a click. A notification is read when it
+// is followed or when "Mark all as seen" is used, and gone when it is cleared.
 // Shows nothing until the server has answered, so a backend without notifications
 // leaves the header as it was.
 export const NotificationBell: React.FC = () => {
@@ -70,22 +79,32 @@ export const NotificationBell: React.FC = () => {
     return null;
   }
 
-  const open = async () => {
-    setIsOpen(true);
+  const load = async () => {
     try {
       const result = await getNotifications();
-      // Kept as they were, so the ones that are new stay marked while the list is open
       setNotifications(result.results);
       setUnreadCount(result.unread_count);
-      if (result.unread_count > 0 && result.results.length > 0) {
-        // Up to the newest one shown: one that arrives meanwhile stays unread
-        const marked = await markNotificationsRead(result.results[0].id);
-        setUnreadCount(marked.unread_count);
-      }
     } catch {
       setNotifications([]);
     }
   };
+
+  const open = () => {
+    setIsOpen(true);
+    load();
+  };
+
+  // Runs a change on the server and shows the list as it is afterwards. The
+  // change is made up to the newest notification shown, so that one which
+  // arrives meanwhile is not marked or cleared unseen.
+  const change = async (action: () => Promise<unknown>) => {
+    try {
+      await action();
+    } catch {}
+    await load();
+  };
+  const newest =
+    notifications && notifications.length ? notifications[0].id : 0;
 
   return (
     <Dropdown
@@ -126,46 +145,89 @@ export const NotificationBell: React.FC = () => {
         {notifications === null && (
           <div className="notification-empty">Loading…</div>
         )}
+        {notifications !== null && notifications.length > 0 && (
+          <div className="notification-actions">
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-link btn-sm"
+                onClick={() =>
+                  change(() => markNotificationsRead({ upTo: newest }))
+                }
+              >
+                Mark all as seen
+              </button>
+            )}
+            <div style={{ flex: 1 }} />
+            <button
+              type="button"
+              className="btn btn-link btn-sm"
+              onClick={() => change(() => clearNotifications(newest))}
+            >
+              Clear all
+            </button>
+          </div>
+        )}
         {notifications !== null && notifications.length === 0 && (
           <div className="notification-empty">
-            Nothing yet. You'll see it here when someone comments on, remixes
-            or mentions you on a dweet.
+            Nothing yet. You'll see it here when someone comments on, remixes or
+            mentions you on a dweet.
           </div>
         )}
         {(notifications || []).map((notification) => (
-          <Link
+          <div
             key={notification.id}
-            className="dropdown-item notification-item"
-            to={'/d/' + notification.dweet_id}
-            onClick={() => setIsOpen(false)}
+            className="notification-row"
             style={
               notification.read
                 ? {}
                 : { borderLeft: '3px solid ' + context.theme.primary }
             }
           >
-            <img
-              src={notification.actor.avatar}
-              alt=""
-              width={32}
-              height={32}
-              style={{ borderRadius: 16, flexShrink: 0 }}
-            />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div>
-                <strong>u/{notification.actor.username}</strong>{' '}
-                {whatHappened[notification.kind] || 'did something on'} d/
-                {notification.dweet_id}
-                <span className="notification-time">
-                  {' · '}
-                  {timeAgo(notification.created)}
-                </span>
+            <Link
+              className="dropdown-item notification-item"
+              to={'/d/' + notification.dweet_id}
+              onClick={() => {
+                setIsOpen(false);
+                if (!notification.read) {
+                  markNotificationsRead({ id: notification.id })
+                    .then((result) => setUnreadCount(result.unread_count))
+                    .catch(() => {});
+                }
+              }}
+            >
+              <img
+                src={notification.actor.avatar}
+                alt=""
+                width={32}
+                height={32}
+                style={{ borderRadius: 16, flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div>
+                  <strong>u/{notification.actor.username}</strong>{' '}
+                  {whatHappened[notification.kind] || 'did something on'} d/
+                  {notification.dweet_id}
+                  <span className="notification-time">
+                    {' · '}
+                    {timeAgo(notification.created)}
+                  </span>
+                </div>
+                {notification.text && (
+                  <div className="notification-text">{notification.text}</div>
+                )}
               </div>
-              {notification.text && (
-                <div className="notification-text">{notification.text}</div>
-              )}
-            </div>
-          </Link>
+            </Link>
+            <button
+              type="button"
+              className="notification-dismiss"
+              aria-label="Clear this notification"
+              title="Clear"
+              onClick={() => change(() => deleteNotification(notification.id))}
+            >
+              ×
+            </button>
+          </div>
         ))}
       </DropdownMenu>
     </Dropdown>
