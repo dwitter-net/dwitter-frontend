@@ -23,35 +23,39 @@ const dweet: Dweet = {
   remixes: [],
 };
 
-let setVisible: (visible: boolean) => void = () => {};
-let observed = false;
+// How many screen heights the dweet is from the screen. 0 is on the screen.
+let scrollTo: (distance: number) => void = () => {};
+let observers: { callback: (entries: any[]) => void; margin: number }[] = [];
 
 // Vitest runs without globals, so the rendered components are removed by hand
 afterEach(cleanup);
 
 beforeAll(() => {
-  // Not implemented by jsdom. This one reports the dweet as visible at once,
-  // so the iframe is shown, and lets a test scroll it out of view.
+  // Not implemented by jsdom. This one starts with the dweet on the screen,
+  // so the iframe is shown, and lets a test scroll it away.
   window.IntersectionObserver = class {
-    callback: (entries: any[]) => void;
-    constructor(callback: (entries: any[]) => void) {
-      this.callback = callback;
+    observer: (typeof observers)[0];
+    constructor(callback: (entries: any[]) => void, options: any) {
+      // A margin of 100% reaches one screen height beyond the screen
+      const margin = parseFloat(options.rootMargin) / 100;
+      this.observer = { callback, margin };
     }
     observe() {
-      // The card makes a new observer whenever the visibility changes
-      const isFirst = !observed;
-      observed = true;
-      setVisible = (visible) => this.callback([{ isIntersecting: visible }]);
-      if (isFirst) {
-        setVisible(true);
-      }
+      observers.push(this.observer);
+      this.observer.callback([{ isIntersecting: true, intersectionRatio: 1 }]);
     }
-    disconnect() {}
+    disconnect() {
+      observers = observers.filter((observer) => observer !== this.observer);
+    }
   } as any;
+  scrollTo = (distance) =>
+    observers.forEach(({ callback, margin }) => {
+      const isIntersecting = distance <= margin;
+      callback([{ isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 }]);
+    });
 });
 
 function renderCard() {
-  observed = false;
   const result = render(
     <MemoryRouter>
       <Context.Provider
@@ -138,18 +142,27 @@ test('clicking while the GIF is processing cancels it', () => {
   expect(recordItem().disabled).toBe(false);
 });
 
-test('the iframe stays while recording, also when scrolled out of view', () => {
+test('the iframe stays while recording, also when scrolled far away', () => {
   const { container } = renderCard();
 
   fireEvent.click(screen.getByText('record GIF'));
-  act(() => setVisible(false));
+  act(() => scrollTo(5));
   expect(container.querySelector('iframe')).not.toBeNull();
 });
 
-test('the iframe is removed when scrolled out of view', () => {
-  const { container } = renderCard();
+test('a dweet is paused out of view and removed far away', () => {
+  const { container, iframe, postMessage } = renderCard();
+  fireEvent.load(iframe);
 
-  act(() => setVisible(false));
+  // Scrolled past: still the same iframe, so it can continue later
+  act(() => scrollTo(2));
+  expect(container.querySelector('iframe')).toBe(iframe);
+  expect(postMessage).toHaveBeenLastCalledWith('pause', EMBED_ORIGIN);
+
+  act(() => scrollTo(0));
+  expect(postMessage).toHaveBeenLastCalledWith('play', EMBED_ORIGIN);
+
+  act(() => scrollTo(5));
   expect(container.querySelector('iframe')).toBeNull();
 });
 

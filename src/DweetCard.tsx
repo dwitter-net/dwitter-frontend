@@ -45,6 +45,41 @@ const embedOrigin = new URL(
 
 type GifState = 'idle' | 'recording' | 'processing';
 
+// How far from the screen a dweet is loaded and unloaded, in screen heights
+// (a screen shows one or two dweets). A dweet is loaded before it scrolls into
+// view, so it is ready when it gets there, and it stays loaded, but paused,
+// for a while after it has left, so scrolling back continues where it was.
+// Farther away the iframe is removed, so a long feed does not keep them all.
+const LOAD_DISTANCE = '100%';
+const UNLOAD_DISTANCE = '300%';
+// A dweet runs while at least this much of its canvas is on the screen
+const PLAY_VISIBLE_RATIO = 0.5;
+
+// Whether the element is within the given distance (a CSS length) above or
+// below the screen, with at least the given part of it inside
+function useIsInView(
+  element: Element | null,
+  distance: string,
+  ratio: number = 0
+) {
+  const [isInView, setIsInView] = useState(false);
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        setIsInView(entry.isIntersecting && entry.intersectionRatio >= ratio);
+      },
+      { rootMargin: `${distance} 0px`, threshold: ratio }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, distance, ratio]);
+  return isInView;
+}
+
 const optionButtonStyle = (isEmptyStateDweet: boolean): React.CSSProperties => ({
   marginLeft: 16,
   padding: 0,
@@ -84,7 +119,9 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [shouldExpandComments, setShouldExpandComments] = useState(false);
   const [updatedDweet, setUpdatedDweet] = useState<Dweet | null>(null);
   const [replyText, setReplyText] = useState('');
-  const [originalShouldShowIframe, setShouldShowIframe] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  // The iframe whose page has loaded, which can be sent messages
+  const loadedIframe = useRef<HTMLIFrameElement | null>(null);
   const [gifState, setGifState] = useState<GifState>('idle');
   const [showFps, setShowFps] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
@@ -100,24 +137,35 @@ export const DweetCard: React.FC<Props> = (props) => {
   const [context] = useContext(Context);
 
   const isEmptyStateDweet = props.dweet === null;
-  // The iframe is removed when it scrolls out of view, except during a GIF
-  // recording, which lives inside the iframe
-  const shouldShowIframe =
-    (originalShouldShowIframe || gifState !== 'idle') && !isEmptyStateDweet;
+  const isOnScreen = useIsInView(iframeContainer, '0px');
+  const isMostlyOnScreen = useIsInView(
+    iframeContainer,
+    '0px',
+    PLAY_VISIBLE_RATIO
+  );
+  const isNear = useIsInView(iframeContainer, LOAD_DISTANCE);
+  const isFar = !useIsInView(iframeContainer, UNLOAD_DISTANCE);
 
   useEffect(() => {
-    if (!iframeContainer) {
-      return;
+    if (isNear) {
+      setIsLoaded(true);
+    } else if (isFar) {
+      setIsLoaded(false);
     }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (shouldShowIframe !== entry.isIntersecting) {
-          setShouldShowIframe(entry.isIntersecting);
-        }
-      });
-    });
-    observer.observe(iframeContainer);
-  }, [iframeContainer, shouldShowIframe]);
+  }, [isNear, isFar]);
+
+  const isNSFW = ((updatedDweet || props.dweet)?.comments || []).some(
+    (x) => x.text.toUpperCase().indexOf('#NSFW') >= 0
+  );
+
+  // A GIF recording lives inside the iframe, so the iframe stays, and keeps
+  // running, until the recording is done. A dweet behind a "click to play"
+  // curtain is started by the reader, inside the iframe, where we can neither
+  // see nor pause it, so that one is only loaded while it is on the screen.
+  const shouldShowIframe =
+    ((isNSFW ? isOnScreen : isLoaded) || gifState !== 'idle') &&
+    !isEmptyStateDweet;
+  const shouldPlay = isMostlyOnScreen || gifState === 'recording';
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -145,6 +193,16 @@ export const DweetCard: React.FC<Props> = (props) => {
   const postToIframe = (message: unknown) => {
     iframe?.contentWindow?.postMessage(message, embedOrigin);
   };
+
+  // Only the dweets on the screen run. A dweet starts by itself when its
+  // iframe loads, having drawn its first frame, and is told to pause and play
+  // as it scrolls out of and into view.
+  useEffect(() => {
+    if (iframe && iframe === loadedIframe.current && !isNSFW) {
+      postToIframe(shouldPlay ? 'play' : 'pause');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldPlay]);
 
   const onRecordClick = () => {
     if (gifState === 'idle') {
@@ -199,10 +257,6 @@ export const DweetCard: React.FC<Props> = (props) => {
   const shouldStickyFirstComment =
     dweet.comments.length > 0 &&
     dweet.comments[0].author.id === dweet.author.id;
-
-  const isNSFW = dweet.comments.some(
-    (x) => x.text.toUpperCase().indexOf('#NSFW') >= 0
-  );
 
   const shouldCollapseComments =
     dweet.comments.length > 6 && !shouldExpandComments;
@@ -284,11 +338,16 @@ export const DweetCard: React.FC<Props> = (props) => {
               }
               // allow-downloads: the iframe saves the recorded GIF
               sandbox="allow-same-origin allow-scripts allow-downloads"
-              onLoad={() => {
+              onLoad={(e) => {
                 // A (re)loaded iframe has lost any recording and shows no FPS
                 setGifState('idle');
+                loadedIframe.current = e.currentTarget;
                 if (showFps) {
                   postToIframe('showStats');
+                }
+                if (!shouldPlay && !isNSFW) {
+                  // Loaded ahead: it waits until it is on the screen
+                  postToIframe('pause');
                 }
               }}
               style={{
