@@ -306,6 +306,38 @@ export async function reportComment(commentId: number) {
   });
 }
 
+export interface Notification {
+  id: number;
+  kind: 'comment' | 'mention' | 'remix';
+  actor: { username: string; avatar: string };
+  dweet_id: number;
+  comment_id: number | null;
+  // The start of the comment, when there is one
+  text: string;
+  created: string;
+  read: boolean;
+}
+
+export async function getUnreadNotificationCount(): Promise<{
+  unread_count: number;
+}> {
+  return get('notifications/unread_count/');
+}
+
+export async function getNotifications(): Promise<{
+  unread_count: number;
+  results: Notification[];
+}> {
+  return get('notifications/');
+}
+
+// Marks the notifications up to and including this one as read
+export async function markNotificationsRead(
+  upTo: number
+): Promise<{ unread_count: number }> {
+  return post('notifications/mark_read/', { data: { up_to: upTo } });
+}
+
 export async function postDweet(
   code: string,
   comment?: string,
