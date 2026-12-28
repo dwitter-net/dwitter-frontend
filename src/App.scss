@@ -388,3 +388,9 @@ header a.dropdown-item.notification-item:focus {
         max-width: none;
     }
 }
+
+select.notification-email-choice {
+    background-color: var(--secondaryBackgroundColor);
+    color: var(--mainTextColor);
+    border-color: var(--secondaryBorderColor);
+}
