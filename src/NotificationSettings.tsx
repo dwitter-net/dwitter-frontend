@@ -24,6 +24,7 @@ export const NotificationSettings: React.FC = () => {
   const [push, setPush] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sentAgain, setSentAgain] = useState(false);
   const email = context.user?.email;
   // The server knows best; the page may have a newer address than it had then
   const hasEmail = !!email || !!settings?.has_email;
@@ -104,6 +105,31 @@ export const NotificationSettings: React.FC = () => {
               ', only when there is something new.'
             : 'Set an email address first.'}
         </div>
+        {settings.email !== 'none' && hasEmail && !settings.email_confirmed && (
+          <div className="mt-2" id="notify-email-unconfirmed">
+            No emails are sent yet. We sent you an email with a link to confirm
+            that the address is yours.{' '}
+            <button
+              className="btn btn-link p-0 align-baseline"
+              disabled={busy}
+              onClick={() => {
+                const choice = settings.email;
+                change(async () => {
+                  setSettings(await setNotificationEmail(choice));
+                  setSentAgain(true);
+                }, 'Could not send the email. Please try again.');
+              }}
+            >
+              Send it again
+            </button>
+            {sentAgain && (
+              <span className="text-muted">
+                {' '}
+                Sent, unless one went out in the last hour.
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {settings.push_public_key && (
