@@ -299,9 +299,49 @@ header .dropdown-menu.notification-list {
     padding: 0;
 }
 
+.notification-row {
+    display: flex;
+    align-items: flex-start;
+}
+
+.notification-row:hover {
+    background: var(--mainBackgroundColor);
+}
+
+.notification-actions {
+    display: flex;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--secondaryBorderColor);
+}
+
+header .notification-actions button {
+    color: var(--blue) !important;
+}
+
+header button.notification-dismiss {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin: 6px 4px 0 0;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--secondaryTextColor) !important;
+    border-radius: 18px !important;
+}
+
+header button.notification-dismiss:hover,
+header button.notification-dismiss:focus {
+    color: var(--mainTextColor) !important;
+    background: var(--secondaryBackgroundColor) !important;
+}
+
 header a.dropdown-item.notification-item {
     // The header's menu entries are one line of fixed height; these are not
     height: auto;
+    flex: 1;
+    min-width: 0;
+    padding-right: 4px !important;
     gap: 12px;
     align-items: flex-start;
     padding: 10px 14px;
@@ -315,7 +355,7 @@ header a.dropdown-item.notification-item {
 
 header a.dropdown-item.notification-item:hover,
 header a.dropdown-item.notification-item:focus {
-    background: var(--mainBackgroundColor);
+    background: transparent;
 }
 
 .notification-time,
