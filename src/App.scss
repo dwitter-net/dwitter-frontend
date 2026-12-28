@@ -274,3 +274,72 @@ kbd.hotkey-key {
     border: 1px solid var(--secondaryBorderColor);
     box-shadow: none;
 }
+
+.notification-badge {
+    position: absolute;
+    top: 14px;
+    right: 2px;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+}
+
+header .dropdown-menu.notification-list {
+    width: 360px;
+    max-width: calc(100vw - 16px);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0;
+}
+
+header a.dropdown-item.notification-item {
+    // The header's menu entries are one line of fixed height; these are not
+    height: auto;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--mainTextColor);
+}
+
+header a.dropdown-item.notification-item:hover,
+header a.dropdown-item.notification-item:focus {
+    background: var(--mainBackgroundColor);
+}
+
+.notification-time,
+.notification-text,
+.notification-empty {
+    color: var(--secondaryTextColor);
+}
+
+.notification-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notification-empty {
+    padding: 16px;
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    // The bell is not at the edge of a narrow header, so a list hanging from it
+    // would run off the screen. Lay it across the window under the header.
+    header .dropdown-menu.notification-list {
+        position: fixed !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto;
+        max-width: none;
+    }
+}

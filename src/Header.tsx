@@ -4,6 +4,7 @@ import { Dropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
 import { Link, useLocation, NavLink } from 'react-router-dom';
 import { UserView } from './UserView';
 import { storage } from './storage';
+import { NotificationBell } from './NotificationBell';
 
 export const Header: React.FC<{}> = (props) => {
   const [isUserMenuDropdownOpen, setIsUserMenuDropdownOpen] = useState(false);
@@ -264,6 +265,7 @@ export const Header: React.FC<{}> = (props) => {
             </span>
           </NavLink>
         </div>
+        {context.user && <NotificationBell />}
         {context.user ? (
           <Dropdown
             isOpen={isUserMenuDropdownOpen}
