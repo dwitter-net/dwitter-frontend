@@ -359,6 +359,8 @@ export type NotificationEmail = 'none' | 'instantly' | 'daily' | 'weekly';
 export interface NotificationSettings {
   email: NotificationEmail;
   has_email: boolean;
+  // Nothing is mailed until the user follows the link in an email to them
+  email_confirmed: boolean;
   // Missing when the server cannot send push notifications
   push_public_key: string | null;
 }
