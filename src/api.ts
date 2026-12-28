@@ -127,6 +127,30 @@ export async function getThemes(): Promise<{
   return get('themes/');
 }
 
+export interface HashtagCount {
+  name: string;
+  dweet_count: number;
+}
+
+// The most used hashtags that start with the prefix. Sent without the token
+// and other headers, so that the browser can cache it and needs no preflight.
+export async function getHashtags(prefix: string): Promise<HashtagCount[]> {
+  const response = await fetch(
+    import.meta.env.REACT_APP_API_BASE_URL +
+      'hashtags/?prefix=' +
+      encodeURIComponent(prefix),
+    { credentials }
+  );
+  if (!response.ok) {
+    throw new Error('Hashtag lookup failed: ' + response.status);
+  }
+  const hashtags = await response.json();
+  if (!Array.isArray(hashtags)) {
+    throw new Error('Hashtag lookup failed');
+  }
+  return hashtags;
+}
+
 export async function getDweets(
   order_by: string,
   hashtag: string,
