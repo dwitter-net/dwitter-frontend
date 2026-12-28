@@ -68,7 +68,7 @@ export const ThemeBanner: React.FC = () => {
           textAlign: 'center',
         }}
       >
-        Theme challenge of the month
+        Theme of the month
       </div>
     </div>
   );
