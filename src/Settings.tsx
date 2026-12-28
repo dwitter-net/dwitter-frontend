@@ -6,6 +6,7 @@ import { Context, pageMaxWidth, themeForMode } from "./Context";
 import { SetEmailForm } from "./SetEmailForm";
 import { SetPasswordForm } from "./SetPasswordForm";
 import { storage } from "./storage";
+import { NotificationSettings } from "./NotificationSettings";
 
 export const Settings: React.FC<RouteComponentProps> = () => {
   const [context, setContext] = useContext(Context);
@@ -36,6 +37,8 @@ export const Settings: React.FC<RouteComponentProps> = () => {
         <div className="card p-3 mt-3">
           <SetEmailForm />
         </div>
+
+        <NotificationSettings />
 
         <div className="card p-3 mt-3">
           <div style={{ fontWeight: "bold", marginBottom: 16 }}>

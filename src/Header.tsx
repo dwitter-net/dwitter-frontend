@@ -4,6 +4,7 @@ import { Dropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
 import { Link, useLocation, NavLink } from 'react-router-dom';
 import { UserView } from './UserView';
 import { storage } from './storage';
+import { disablePush } from './push';
 import { NotificationBell } from './NotificationBell';
 
 export const Header: React.FC<{}> = (props) => {
@@ -321,8 +322,14 @@ export const Header: React.FC<{}> = (props) => {
               <Link
                 className="dropdown-item"
                 to={'/'}
-                onClick={(e) => {
+                onClick={async (e) => {
                   e.preventDefault();
+                  // Push notifications of this browser are for this account.
+                  // Stop them while still logged in, but do not wait long.
+                  await Promise.race([
+                    disablePush().catch(() => {}),
+                    new Promise((resolve) => setTimeout(resolve, 2000)),
+                  ]);
                   storage.removeItem('token');
                   storage.removeItem('user');
                   // Do not log in again from a Django session cookie
