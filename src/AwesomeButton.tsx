@@ -75,6 +75,7 @@ export const AwesomeButton: React.FC<{
         )}
       </div>
       <button
+        data-hotkey="awesome"
         disabled={isAwesomeLoading || isEmptyStateDweet}
         className={hasUserAwesomed ? 'btn btn-primary' : 'btn btn-secondary'}
         style={{

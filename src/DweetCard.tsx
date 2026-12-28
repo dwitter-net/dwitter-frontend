@@ -454,6 +454,7 @@ export const DweetCard: React.FC<Props> = (props) => {
         <button
           type="button"
           className="btn btn-link"
+          data-hotkey="fullscreen"
           style={{
             marginLeft: 16,
             padding: 0,
@@ -792,6 +793,7 @@ export const DweetCard: React.FC<Props> = (props) => {
             type="text"
             disabled={isEmptyStateDweet}
             ref={inputRef}
+            data-hotkey="comment"
             className="form-control"
             value={replyText}
             onValueChange={setReplyText}
