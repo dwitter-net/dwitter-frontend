@@ -11,7 +11,9 @@ for (const item of [
   },
   {
     prefix: 'u/',
-    regex: /[a-zA-Z0-9_]+/,
+    // Every character a username can have. A dot at the end is taken as the
+    // end of a sentence, as in "thanks u/alice."
+    regex: /[\w.@+-]*[\w@+-]/,
     normalize: (match: any) => (match.url = '/' + match.url),
   },
   {
