@@ -36,30 +36,49 @@ function keyBytes(key: string) {
   return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 }
 
-// Asks the browser for permission, subscribes it and tells the server.
-// Throws when the user says no.
-export async function enablePush(publicKey: string) {
-  if ((await Notification.requestPermission()) !== 'granted') {
-    throw new Error('Notifications were not allowed');
-  }
-  const registration = await navigator.serviceWorker.register(SERVICE_WORKER);
-  await navigator.serviceWorker.ready;
+// Thrown when the user, or the browser for them, says no to notifications
+export class PushNotAllowed extends Error {}
+
+const SUBSCRIBE_ATTEMPTS = 4;
+
+// Subscribing can fail the first few times while the browser is still setting
+// up its connection to the push service, so it is tried again after a pause.
+async function subscribe(
+  registration: ServiceWorkerRegistration,
+  publicKey: string
+) {
   const options = {
     userVisibleOnly: true,
     applicationServerKey: keyBytes(publicKey),
   };
-  let subscription: PushSubscription;
-  try {
-    subscription = await registration.pushManager.subscribe(options);
-  } catch (error) {
-    // A subscription made for another server key is in the way
-    const old = await registration.pushManager.getSubscription();
-    if (!old) {
-      throw error;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await registration.pushManager.subscribe(options);
+    } catch (error) {
+      console.warn('Subscribing to push notifications failed', error);
+      if (attempt === SUBSCRIBE_ATTEMPTS) {
+        throw error;
+      }
+      // A subscription made for another server key may be in the way
+      const old = await registration.pushManager.getSubscription();
+      if (old) {
+        await old.unsubscribe();
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
     }
-    await old.unsubscribe();
-    subscription = await registration.pushManager.subscribe(options);
   }
+}
+
+// Asks the browser for permission, subscribes it and tells the server.
+// Throws PushNotAllowed when the answer is no.
+export async function enablePush(publicKey: string) {
+  if ((await Notification.requestPermission()) !== 'granted') {
+    throw new PushNotAllowed();
+  }
+  await navigator.serviceWorker.register(SERVICE_WORKER);
+  // Resolves once the service worker is active, which subscribing needs
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await subscribe(registration, publicKey);
   await subscribeToPush(subscription.toJSON());
 }
 
