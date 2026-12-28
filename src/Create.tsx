@@ -13,6 +13,7 @@ import { Context } from './Context';
 import { DraftsPanel } from './DraftsPanel';
 import { clearAutosave } from './drafts';
 import { ThemeBanner } from './ThemeBanner';
+import { HashtagInput } from './HashtagInput';
 import { storage } from './storage';
 
 const defaultDweet = `c.width=1920 // clear the canvas
@@ -174,13 +175,13 @@ export const Create: React.FC<RouteComponentProps> = (props) => {
                 <>
                   <div style={{ flex: 1 }}>
                     <label htmlFor="title">Title</label>
-                    <input
+                    <HashtagInput
                       id="title"
                       name="title"
                       type="text"
                       className="form-control"
                       value={comment}
-                      onChange={(e) => setComment(e.target.value)}
+                      onValueChange={setComment}
                     />
                   </div>
                   <button

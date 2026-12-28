@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
+import { HashtagInput } from './HashtagInput';
 import { Dweet, DweetComment, addComment, postDweet, getDweet } from './api';
 import { UserView, UserViewRight } from './UserView';
 import { ReportButton } from './ReportButton';
@@ -662,7 +663,7 @@ export const DweetCard: React.FC<Props> = (props) => {
                 display: hasCodeBeenFocused ? 'flex' : 'none',
               }}
             >
-              <input
+              <HashtagInput
                 type="text"
                 disabled={isEmptyStateDweet}
                 ref={inputRef}
@@ -679,7 +680,7 @@ export const DweetCard: React.FC<Props> = (props) => {
                 }
                 className="form-control"
                 value={remixText}
-                onChange={(e) => setRemixText(e.target.value)}
+                onValueChange={setRemixText}
               />
               <div className="input-group-append">
                 <button
@@ -787,13 +788,13 @@ export const DweetCard: React.FC<Props> = (props) => {
             'input-group' + (replyText ? ' shadow-primary border-radius' : '')
           }
         >
-          <input
+          <HashtagInput
             type="text"
             disabled={isEmptyStateDweet}
             ref={inputRef}
             className="form-control"
             value={replyText}
-            onChange={(e) => setReplyText(e.target.value)}
+            onValueChange={setReplyText}
           />
           <div className="input-group-append">
             <button
