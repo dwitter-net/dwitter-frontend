@@ -354,8 +354,10 @@ export async function deleteNotification(
   return (await del(`notifications/${id}/`)).json();
 }
 
+export type NotificationEmail = 'none' | 'instantly' | 'daily' | 'weekly';
+
 export interface NotificationSettings {
-  email_digest: boolean;
+  email: NotificationEmail;
   has_email: boolean;
   // Missing when the server cannot send push notifications
   push_public_key: string | null;
@@ -365,10 +367,10 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
   return get('notifications/settings/');
 }
 
-export async function setEmailDigest(
-  on: boolean
+export async function setNotificationEmail(
+  email: NotificationEmail
 ): Promise<NotificationSettings> {
-  return post('notifications/settings/', { data: { email_digest: on } });
+  return post('notifications/settings/', { data: { email } });
 }
 
 // What the browser hands out when it subscribes to push notifications

@@ -1,8 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   getNotificationSettings,
+  NotificationEmail,
   NotificationSettings as Settings,
-  setEmailDigest,
+  setNotificationEmail,
 } from './api';
 import { Context } from './Context';
 import {
@@ -75,31 +76,34 @@ export const NotificationSettings: React.FC = () => {
         or mentions you on a dweet. You can also be told:
       </p>
 
-      <div className="custom-control custom-checkbox mb-3">
-        <input
-          className="custom-control-input"
-          type="checkbox"
+      <div className="form-group mb-3">
+        <label htmlFor="notify-email">By email</label>
+        <select
+          className="custom-select notification-email-choice"
           id="notify-email"
-          checked={settings.email_digest}
+          style={{ maxWidth: 260, display: 'block' }}
+          value={settings.email}
           disabled={busy || !hasEmail}
           onChange={(e) => {
-            const on = e.target.checked;
+            const choice = e.target.value as NotificationEmail;
             change(
-              async () => setSettings(await setEmailDigest(on)),
+              async () => setSettings(await setNotificationEmail(choice)),
               'Could not save the setting. Please try again.'
             );
           }}
-        />
-        <label className="custom-control-label" htmlFor="notify-email">
-          By email, at most once a day
-          <div className="text-muted small">
-            {hasEmail
-              ? 'Sent to ' +
-                (email || 'the email address of your account') +
-                ', only when there is something new.'
-              : 'Set an email address first.'}
-          </div>
-        </label>
+        >
+          <option value="none">Never</option>
+          <option value="instantly">Right away</option>
+          <option value="daily">Once a day</option>
+          <option value="weekly">Once a week</option>
+        </select>
+        <div className="text-muted small mt-1">
+          {hasEmail
+            ? 'Sent to ' +
+              (email || 'the email address of your account') +
+              ', only when there is something new.'
+            : 'Set an email address first.'}
+        </div>
       </div>
 
       {settings.push_public_key && (
