@@ -40,3 +40,10 @@ test('references glued to the link before them are links too', () => {
   ]);
   expect(links('text#tag')).toEqual([]);
 });
+
+test('a username is linked in full', () => {
+  expect(links('hi u/bell-tester and u/a.b+c@d. Bye')).toEqual([
+    ['u/bell-tester', '/u/bell-tester'],
+    ['u/a.b+c@d', '/u/a.b+c@d'],
+  ]);
+});
