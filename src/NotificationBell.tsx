@@ -151,7 +151,7 @@ export const NotificationBell: React.FC = () => {
               height={32}
               style={{ borderRadius: 16, flexShrink: 0 }}
             />
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div>
                 <strong>u/{notification.actor.username}</strong>{' '}
                 {whatHappened[notification.kind] || 'did something on'} d/
