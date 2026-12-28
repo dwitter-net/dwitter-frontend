@@ -115,9 +115,7 @@ async function del(path: string) {
 
 export interface MonthlyTheme {
   month: string;
-  title: string;
   hashtag: string;
-  description: string;
 }
 
 export async function getThemes(): Promise<{
