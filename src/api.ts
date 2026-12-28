@@ -354,6 +354,32 @@ export async function deleteNotification(
   return (await del(`notifications/${id}/`)).json();
 }
 
+export interface NotificationSettings {
+  email_digest: boolean;
+  has_email: boolean;
+  // Missing when the server cannot send push notifications
+  push_public_key: string | null;
+}
+
+export async function getNotificationSettings(): Promise<NotificationSettings> {
+  return get('notifications/settings/');
+}
+
+export async function setEmailDigest(
+  on: boolean
+): Promise<NotificationSettings> {
+  return post('notifications/settings/', { data: { email_digest: on } });
+}
+
+// What the browser hands out when it subscribes to push notifications
+export async function subscribeToPush(subscription: PushSubscriptionJSON) {
+  return post('notifications/push/subscribe/', { data: subscription });
+}
+
+export async function unsubscribeFromPush(endpoint: string) {
+  return post('notifications/push/unsubscribe/', { data: { endpoint } });
+}
+
 export async function postDweet(
   code: string,
   comment?: string,
