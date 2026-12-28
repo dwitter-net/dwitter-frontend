@@ -169,10 +169,7 @@ export const NotificationBell: React.FC = () => {
           </div>
         )}
         {notifications !== null && notifications.length === 0 && (
-          <div className="notification-empty">
-            Nothing yet. You'll see it here when someone comments on, remixes or
-            mentions you on a dweet.
-          </div>
+          <div className="notification-empty">Nothing here</div>
         )}
         {(notifications || []).map((notification) => (
           <div
