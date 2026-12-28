@@ -9,6 +9,7 @@ import { Context } from './Context';
 import {
   disablePush,
   enablePush,
+  PushNotAllowed,
   pushBlocked,
   pushSubscription,
   pushSupported,
@@ -47,13 +48,16 @@ export const NotificationSettings: React.FC = () => {
     return null;
   }
 
-  const change = async (action: () => Promise<void>, failure: string) => {
+  const change = async (
+    action: () => Promise<void>,
+    failure: string | ((error: unknown) => string)
+  ) => {
     setBusy(true);
     setError('');
     try {
       await action();
-    } catch {
-      setError(failure);
+    } catch (error) {
+      setError(typeof failure === 'string' ? failure : failure(error));
     } finally {
       setBusy(false);
     }
@@ -149,7 +153,10 @@ export const NotificationSettings: React.FC = () => {
                   setPush(on);
                 },
                 on
-                  ? 'Push notifications were not switched on. The browser has to allow them.'
+                  ? (error) =>
+                      error instanceof PushNotAllowed
+                        ? 'Push notifications were not switched on. The browser has to allow them.'
+                        : 'Could not set up push notifications in this browser. Please try again.'
                   : 'Could not switch push notifications off. Please try again.'
               );
             }}
