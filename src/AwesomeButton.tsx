@@ -95,12 +95,17 @@ export const AwesomeButton: React.FC<{
           if (!dweet) {
             return;
           }
-          setIsAwesomeLoading(true);
           try {
             await context.requireLogin({
               reason: 'You need to log in in order to Awesome this dweet!',
               nextAction: 'click "Awesome!"',
             });
+          } catch {
+            // The login dialog was closed without logging in
+            return;
+          }
+          setIsAwesomeLoading(true);
+          try {
             setHasUserAwesomed((old) => {
               setLike(dweet.id, !dweet.has_user_awesomed).then(onUpdate);
               return !old;
