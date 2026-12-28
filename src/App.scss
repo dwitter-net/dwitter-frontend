@@ -333,6 +333,8 @@ header a.dropdown-item.notification-item:focus {
 .notification-empty {
     padding: 16px;
     font-size: 14px;
+    // The header keeps its text on one line; this is a sentence
+    white-space: normal;
 }
 
 @media (max-width: 480px) {
