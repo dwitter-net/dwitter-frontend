@@ -50,19 +50,8 @@ export const ThemeBanner: React.FC = () => {
         to={'/h/' + theme.hashtag + '/top'}
         style={{ fontWeight: 'bold', padding: '12px 16px 16px 16px' }}
       >
-        {theme.title} #{theme.hashtag}
+        #{theme.hashtag}
       </Link>
-      {theme.description && (
-        <div
-          style={{
-            color: context.theme.secondaryTextColor,
-            padding: '0 16px 16px 16px',
-            marginTop: -12,
-          }}
-        >
-          {theme.description}
-        </div>
-      )}
       <div
         style={{
           background: context.theme.secondaryBackgroundColor,
