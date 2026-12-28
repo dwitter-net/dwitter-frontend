@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { topBarMaxWidth, Context } from './Context';
 import { Dropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
 import { Link, useLocation, NavLink } from 'react-router-dom';
-import { UserView } from './UserView';
+import { UserAvatar } from './UserView';
 import { storage } from './storage';
 import { disablePush } from './push';
 import { NotificationBell } from './NotificationBell';
@@ -275,15 +275,21 @@ export const Header: React.FC<{}> = (props) => {
             className="settings-dropdown"
           >
             <DropdownToggle
+              aria-label={'Menu for u/' + context.user.username}
+              title={'u/' + context.user.username}
               style={{
-                paddingLeft: 16,
+                paddingLeft: 8,
                 paddingRight: 16,
                 width: '100%',
               }}
             >
-              <UserView user={context.user} link={false} />
+              <UserAvatar user={context.user} />
             </DropdownToggle>
             <DropdownMenu className="right">
+              <div className="user-menu-name">
+                <span style={{ opacity: 0.5 }}>u/</span>
+                {context.user.username}
+              </div>
               <Link
                 className="dropdown-item"
                 to={'/u/' + context.user.username + '/top'}

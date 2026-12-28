@@ -82,10 +82,14 @@ body {
     }
 }
 
-@media (max-width: 680px) {
-    header .settings-dropdown .username-text {
-        display: none;
-    }
+.user-menu-name {
+    color: var(--mainTextColor);
+    padding: 8px 16px 4px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
 }
 
 input.form-control,

@@ -27,6 +27,22 @@ function username(user: User) {
   );
 }
 
+// The avatar on its own, as the button of the user menu in the header
+export const UserAvatar: React.FC<{ user: User }> = (props) => {
+  const style = {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    boxShadow: '0 0px 2px rgba(0, 0, 0, 0.2)',
+    background: '#f5f5f5',
+    display: 'block',
+  };
+  if (!props.user.avatar) {
+    return <div style={style} />;
+  }
+  return <img src={props.user.avatar} alt="" style={style} />;
+};
+
 export const UserView: React.FC<{ user: User; link?: boolean }> = (props) => {
   const style: CSSProperties = {
     fontWeight: 'bold',
