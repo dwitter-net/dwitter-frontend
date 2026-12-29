@@ -305,7 +305,28 @@ header .dropdown-menu.notification-list {
 
 .notification-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
+}
+
+// Under the text of an entry, in line with it: past the avatar
+.notification-follow {
+    flex-basis: 100%;
+    padding: 0 14px 10px 58px;
+    margin-top: -4px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--secondaryTextColor);
+}
+
+header .dropdown .notification-follow > button {
+    // Buttons in the header are as tall as the header's menu entries
+    height: auto !important;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+    color: var(--blue) !important;
 }
 
 .notification-row:hover {
