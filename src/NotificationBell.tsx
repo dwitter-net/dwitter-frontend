@@ -39,6 +39,11 @@ export function whatHappened(notification: Notification) {
   }
 }
 
+// Awesomes come as a count for the dweet, never with who gave them
+export function newAwesomes(count: number) {
+  return count + ' new awesome' + (count === 1 ? '' : 's');
+}
+
 export function timeAgo(created: string, now: number = Date.now()) {
   const minutes = Math.floor((now - new Date(created).getTime()) / 60000);
   if (minutes < 1) {
@@ -208,17 +213,37 @@ export const NotificationBell: React.FC = () => {
                 }
               }}
             >
-              <img
-                src={notification.actor.avatar}
-                alt=""
-                width={32}
-                height={32}
-                style={{ borderRadius: 16, flexShrink: 0 }}
-              />
+              {notification.actor ? (
+                <img
+                  src={notification.actor.avatar}
+                  alt=""
+                  width={32}
+                  height={32}
+                  style={{ borderRadius: 16, flexShrink: 0 }}
+                />
+              ) : (
+                <div
+                  className="notification-awesome-icon"
+                  style={{ color: context.theme.primary }}
+                  aria-hidden="true"
+                >
+                  ★
+                </div>
+              )}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div>
-                  <strong>u/{notification.actor.username}</strong>{' '}
-                  {whatHappened(notification)} d/{notification.dweet_id}
+                  {notification.actor ? (
+                    <>
+                      <strong>u/{notification.actor.username}</strong>{' '}
+                      {whatHappened(notification)}
+                    </>
+                  ) : (
+                    <>
+                      <strong>{newAwesomes(notification.awesomes || 1)}</strong>{' '}
+                      on your dweet
+                    </>
+                  )}{' '}
+                  d/{notification.dweet_id}
                   <span className="notification-time">
                     {' · '}
                     {timeAgo(notification.created)}
