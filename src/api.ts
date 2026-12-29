@@ -308,14 +308,24 @@ export async function reportComment(commentId: number) {
 
 export interface Notification {
   id: number;
-  kind: 'comment' | 'mention' | 'remix';
+  kind: 'comment' | 'mention' | 'remix' | 'followed_comment' | 'followed_remix';
   actor: { username: string; avatar: string };
   dweet_id: number;
+  // The dweet to unfollow to get no more notifications like this one. Missing
+  // for a mention, and from a server without subscriptions.
+  followed_dweet_id?: number | null;
   comment_id: number | null;
   // The start of the comment, when there is one
   text: string;
   created: string;
   read: boolean;
+}
+
+// Following a dweet means being told of new comments on it and remixes of it
+export async function setDweetFollowed(dweetId: number, followed: boolean) {
+  return post('notifications/' + (followed ? 'follow' : 'unfollow') + '/', {
+    data: { dweet_id: dweetId },
+  });
 }
 
 export async function getUnreadNotificationCount(): Promise<{

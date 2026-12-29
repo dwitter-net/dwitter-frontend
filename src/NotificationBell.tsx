@@ -14,17 +14,30 @@ import {
   getUnreadNotificationCount,
   markNotificationsRead,
   Notification,
+  setDweetFollowed,
 } from './api';
 import { Context } from './Context';
 
 // Ask for the count again when the tab is looked at, but not more often than this
 const RECHECK_AFTER_MS = 60 * 1000;
 
-const whatHappened: { [kind: string]: string } = {
-  comment: 'commented on your dweet',
-  mention: 'mentioned you on',
-  remix: 'remixed your dweet as',
-};
+// What the user did, to go between their name and the dweet the entry opens
+export function whatHappened(notification: Notification) {
+  switch (notification.kind) {
+    case 'comment':
+      return 'commented on your dweet';
+    case 'mention':
+      return 'mentioned you on';
+    case 'remix':
+      return 'remixed your dweet as';
+    case 'followed_comment':
+      return 'commented on';
+    case 'followed_remix':
+      return 'remixed d/' + notification.followed_dweet_id + ' as';
+    default:
+      return 'did something on';
+  }
+}
 
 export function timeAgo(created: string, now: number = Date.now()) {
   const minutes = Math.floor((now - new Date(created).getTime()) / 60000);
@@ -52,6 +65,8 @@ export const NotificationBell: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[] | null>(
     null
   );
+  // The dweets unfollowed from this list, so that it can be undone
+  const [unfollowed, setUnfollowed] = useState<number[]>([]);
   const lastCheck = useRef(0);
 
   const checkCount = useCallback(() => {
@@ -203,8 +218,7 @@ export const NotificationBell: React.FC = () => {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div>
                   <strong>u/{notification.actor.username}</strong>{' '}
-                  {whatHappened[notification.kind] || 'did something on'} d/
-                  {notification.dweet_id}
+                  {whatHappened(notification)} d/{notification.dweet_id}
                   <span className="notification-time">
                     {' · '}
                     {timeAgo(notification.created)}
@@ -224,6 +238,34 @@ export const NotificationBell: React.FC = () => {
             >
               ×
             </button>
+            {notification.followed_dweet_id && (
+              <div className="notification-follow">
+                {unfollowed.includes(notification.followed_dweet_id)
+                  ? 'Unfollowed d/' + notification.followed_dweet_id + '. '
+                  : ''}
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm"
+                  onClick={() => {
+                    const dweetId = notification.followed_dweet_id!;
+                    const follow = unfollowed.includes(dweetId);
+                    setDweetFollowed(dweetId, follow)
+                      .then(() =>
+                        setUnfollowed(
+                          follow
+                            ? unfollowed.filter((id) => id !== dweetId)
+                            : [...unfollowed, dweetId]
+                        )
+                      )
+                      .catch(() => {});
+                  }}
+                >
+                  {unfollowed.includes(notification.followed_dweet_id)
+                    ? 'Undo'
+                    : 'Unfollow dweet'}
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </DropdownMenu>
