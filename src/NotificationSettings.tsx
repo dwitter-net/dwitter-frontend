@@ -3,6 +3,7 @@ import {
   getNotificationSettings,
   NotificationEmail,
   NotificationSettings as Settings,
+  setAwesomeNotifications,
   setNotificationEmail,
 } from './api';
 import { Context } from './Context';
@@ -78,8 +79,35 @@ export const NotificationSettings: React.FC = () => {
       <div style={{ fontWeight: 'bold', marginBottom: 16 }}>Notifications</div>
       <p>
         The bell at the top of the page shows when someone comments on, remixes
-        or mentions you on a dweet. You can also be told:
+        or mentions you on a dweet.
       </p>
+
+      {settings.awesomes !== undefined && (
+        <div className="custom-control custom-checkbox mb-3">
+          <input
+            className="custom-control-input"
+            type="checkbox"
+            id="notify-awesomes"
+            checked={settings.awesomes}
+            disabled={busy}
+            onChange={(e) => {
+              const on = e.target.checked;
+              change(
+                async () => setSettings(await setAwesomeNotifications(on)),
+                'Could not save the setting. Please try again.'
+              );
+            }}
+          />
+          <label className="custom-control-label" htmlFor="notify-awesomes">
+            Tell me about awesomes on my dweets
+            <div className="text-muted small">
+              One notification per dweet, with how many it gained.
+            </div>
+          </label>
+        </div>
+      )}
+
+      <p>You can also be told:</p>
 
       <div className="form-group mb-3">
         <label htmlFor="notify-email">By email</label>

@@ -308,8 +308,16 @@ export async function reportComment(commentId: number) {
 
 export interface Notification {
   id: number;
-  kind: 'comment' | 'mention' | 'remix' | 'followed_comment' | 'followed_remix';
-  actor: { username: string; avatar: string };
+  kind:
+    | 'comment'
+    | 'mention'
+    | 'remix'
+    | 'followed_comment'
+    | 'followed_remix'
+    | 'awesome';
+  // Nobody for the kind 'awesome': it only says how many the dweet gained
+  actor: { username: string; avatar: string } | null;
+  awesomes?: number;
   dweet_id: number;
   // The dweet to unfollow to get no more notifications like this one. Missing
   // for a mention, and from a server without subscriptions.
@@ -371,6 +379,8 @@ export interface NotificationSettings {
   has_email: boolean;
   // Nothing is mailed until the user follows the link in an email to them
   email_confirmed: boolean;
+  // Whether to be told of awesomes. Missing from a server without them.
+  awesomes?: boolean;
   // Missing when the server cannot send push notifications
   push_public_key: string | null;
 }
@@ -383,6 +393,12 @@ export async function setNotificationEmail(
   email: NotificationEmail
 ): Promise<NotificationSettings> {
   return post('notifications/settings/', { data: { email } });
+}
+
+export async function setAwesomeNotifications(
+  awesomes: boolean
+): Promise<NotificationSettings> {
+  return post('notifications/settings/', { data: { awesomes } });
 }
 
 // What the browser hands out when it subscribes to push notifications
