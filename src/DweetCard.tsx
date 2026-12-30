@@ -1012,6 +1012,14 @@ const DweetCommentView: React.FC<{
           )}
         </div>
       </div>
+      {comment.posted && (
+        <span
+          className="comment-time"
+          title={new Date(comment.posted).toLocaleString()}
+        >
+          {commentTime(comment.posted)}
+        </span>
+      )}
       <UserView user={comment.author} />
       <div style={{ marginLeft: 32 + 16 }}>
         {parts.map((commentPart, partKey) =>
@@ -1045,14 +1053,6 @@ const DweetCommentView: React.FC<{
               {commentPart.text}
             </Linkify>
           )
-        )}
-        {comment.posted && (
-          <span
-            className="comment-time"
-            title={new Date(comment.posted).toLocaleString()}
-          >
-            {commentTime(comment.posted)}
-          </span>
         )}
       </div>
     </div>

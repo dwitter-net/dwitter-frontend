@@ -432,10 +432,12 @@ select.notification-email-choice {
     border-color: var(--secondaryBorderColor);
 }
 
-// When a comment was posted, after its text
+// When a comment was posted: at the right, on the line of the username
 .comment-time {
-  margin-left: 8px;
+  float: right;
+  margin-right: 8px;
   font-size: 11px;
+  line-height: 32px;
   color: gray;
   opacity: 0.8;
   white-space: nowrap;
