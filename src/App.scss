@@ -442,3 +442,19 @@ select.notification-email-choice {
   opacity: 0.8;
   white-space: nowrap;
 }
+
+// The headings of the groups on the notification settings card
+.notification-settings-group {
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.notification-settings-next {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
