@@ -374,6 +374,8 @@ export async function deleteNotification(
 
 export type NotificationEmail = 'none' | 'instantly' | 'daily' | 'weekly';
 
+export type Newsletter = 'none' | 'daily' | 'weekly' | 'monthly';
+
 export interface NotificationSettings {
   email: NotificationEmail;
   has_email: boolean;
@@ -381,6 +383,10 @@ export interface NotificationSettings {
   email_confirmed: boolean;
   // Whether to be told of awesomes. Missing from a server without them.
   awesomes?: boolean;
+  // How often to get the top new dweets by email. Missing from an older server.
+  newsletter?: Newsletter;
+  // A push notification for every new dweet. Missing from an older server.
+  new_dweets_push?: boolean;
   // Missing when the server cannot send push notifications
   push_public_key: string | null;
 }
@@ -399,6 +405,15 @@ export async function setAwesomeNotifications(
   awesomes: boolean
 ): Promise<NotificationSettings> {
   return post('notifications/settings/', { data: { awesomes } });
+}
+
+// Changes the settings given and leaves the others as they are
+export async function changeNotificationSettings(data: {
+  email?: NotificationEmail;
+  newsletter?: Newsletter;
+  new_dweets_push?: boolean;
+}): Promise<NotificationSettings> {
+  return post('notifications/settings/', { data });
 }
 
 // What the browser hands out when it subscribes to push notifications
