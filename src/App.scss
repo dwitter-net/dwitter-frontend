@@ -431,3 +431,12 @@ select.notification-email-choice {
     color: var(--mainTextColor);
     border-color: var(--secondaryBorderColor);
 }
+
+// When a comment was posted, after its text
+.comment-time {
+  margin-left: 8px;
+  font-size: 11px;
+  color: gray;
+  opacity: 0.8;
+  white-space: nowrap;
+}
