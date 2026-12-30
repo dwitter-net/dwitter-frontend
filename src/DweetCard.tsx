@@ -906,6 +906,24 @@ export const DweetCard: React.FC<Props> = (props) => {
   );
 };
 
+// When a comment was posted: how long ago for a recent one, the date for others
+export function commentTime(posted: string, now: number = Date.now()) {
+  const minutes = Math.floor((now - new Date(posted).getTime()) / 60000);
+  if (minutes < 1) {
+    return 'just now';
+  }
+  if (minutes < 60) {
+    return minutes + 'm ago';
+  }
+  if (minutes < 60 * 24) {
+    return Math.floor(minutes / 60) + 'h ago';
+  }
+  if (minutes < 60 * 24 * 7) {
+    return Math.floor(minutes / (60 * 24)) + 'd ago';
+  }
+  return new Date(posted).toLocaleDateString();
+}
+
 const DweetCommentView: React.FC<{
   comment: DweetComment;
   deletePermission: boolean | null;
@@ -1027,6 +1045,14 @@ const DweetCommentView: React.FC<{
               {commentPart.text}
             </Linkify>
           )
+        )}
+        {comment.posted && (
+          <span
+            className="comment-time"
+            title={new Date(comment.posted).toLocaleString()}
+          >
+            {commentTime(comment.posted)}
+          </span>
         )}
       </div>
     </div>
