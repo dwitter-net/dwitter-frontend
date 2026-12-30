@@ -3,6 +3,8 @@ import {
   getNotificationSettings,
   NotificationEmail,
   NotificationSettings as Settings,
+  changeNotificationSettings,
+  Newsletter,
   setAwesomeNotifications,
   setNotificationEmail,
 } from './api';
@@ -48,6 +50,8 @@ export const NotificationSettings: React.FC = () => {
   if (!settings) {
     return null;
   }
+  const wantsMail =
+    settings.email !== 'none' || (settings.newsletter || 'none') !== 'none';
 
   const change = async (
     action: () => Promise<void>,
@@ -137,32 +141,70 @@ export const NotificationSettings: React.FC = () => {
               ', only when there is something new.'
             : 'Set an email address first.'}
         </div>
-        {settings.email !== 'none' && hasEmail && !settings.email_confirmed && (
-          <div className="mt-2" id="notify-email-unconfirmed">
-            No emails are sent yet. We sent you an email with a link to confirm
-            that the address is yours.{' '}
-            <button
-              className="btn btn-link p-0 align-baseline"
-              disabled={busy}
-              onClick={() => {
-                const choice = settings.email;
-                change(async () => {
-                  setSettings(await setNotificationEmail(choice));
-                  setSentAgain(true);
-                }, 'Could not send the email. Please try again.');
-              }}
-            >
-              Send it again
-            </button>
-            {sentAgain && (
-              <span className="text-muted">
-                {' '}
-                Sent, unless one went out in the last hour.
-              </span>
-            )}
-          </div>
-        )}
       </div>
+
+      {settings.newsletter !== undefined && (
+        <div className="form-group mb-3">
+          <label htmlFor="notify-newsletter">
+            Newsletter with the top new dweets
+          </label>
+          <select
+            className="custom-select notification-email-choice"
+            id="notify-newsletter"
+            style={{ maxWidth: 260, display: 'block' }}
+            value={settings.newsletter}
+            disabled={busy || !hasEmail}
+            onChange={(e) => {
+              const newsletter = e.target.value as Newsletter;
+              change(
+                async () =>
+                  setSettings(await changeNotificationSettings({ newsletter })),
+                'Could not save the setting. Please try again.'
+              );
+            }}
+          >
+            <option value="none">Never</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Every week</option>
+            <option value="monthly">Every month</option>
+          </select>
+          <div className="text-muted small mt-1">
+            {hasEmail
+              ? 'An email with links to the 20 most awesomed new dweets.'
+              : 'Set an email address first.'}
+          </div>
+        </div>
+      )}
+
+      {wantsMail && hasEmail && !settings.email_confirmed && (
+        <div className="mb-3" id="notify-email-unconfirmed">
+          No emails are sent yet. We sent you an email with a link to confirm
+          that the address is yours.{' '}
+          <button
+            className="btn btn-link p-0 align-baseline"
+            disabled={busy}
+            onClick={() => {
+              // Saving a choice of emails again sends the email again
+              const again =
+                settings.email !== 'none'
+                  ? { email: settings.email }
+                  : { newsletter: settings.newsletter };
+              change(async () => {
+                setSettings(await changeNotificationSettings(again));
+                setSentAgain(true);
+              }, 'Could not send the email. Please try again.');
+            }}
+          >
+            Send it again
+          </button>
+          {sentAgain && (
+            <span className="text-muted">
+              {' '}
+              Sent, unless one went out in the last hour.
+            </span>
+          )}
+        </div>
+      )}
 
       {settings.push_public_key && (
         <div className="custom-control custom-checkbox">
@@ -195,6 +237,37 @@ export const NotificationSettings: React.FC = () => {
           </label>
         </div>
       )}
+
+      {settings.push_public_key &&
+        push &&
+        settings.new_dweets_push !== undefined && (
+          <div className="custom-control custom-checkbox mt-3">
+            <input
+              className="custom-control-input"
+              type="checkbox"
+              id="notify-new-dweets"
+              checked={settings.new_dweets_push}
+              disabled={busy}
+              onChange={(e) => {
+                const on = e.target.checked;
+                change(
+                  async () =>
+                    setSettings(
+                      await changeNotificationSettings({ new_dweets_push: on })
+                    ),
+                  'Could not save the setting. Please try again.'
+                );
+              }}
+            />
+            <label className="custom-control-label" htmlFor="notify-new-dweets">
+              Also a push notification for every new dweet
+              <div className="text-muted small">
+                On every device where you switched push notifications on. Not
+                available by email.
+              </div>
+            </label>
+          </div>
+        )}
 
       {error && <div className="text-danger mt-3">{error}</div>}
     </div>
