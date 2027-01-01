@@ -8,13 +8,24 @@ self.addEventListener('push', (event) => {
   try {
     message = event.data ? event.data.json() : {};
   } catch (error) {}
+  // Something for the bell: mark the icon of an installed app. The app puts
+  // the exact number there when it is opened. A push about a new dweet is not
+  // in the bell, so it leaves the icon alone.
+  const forTheBell = String(message.tag || '').startsWith('notification-');
+  const marked =
+    forTheBell && self.navigator.setAppBadge
+      ? self.navigator.setAppBadge().catch(() => {})
+      : Promise.resolve();
   event.waitUntil(
-    self.registration.showNotification(message.title || 'Dwitter', {
-      body: message.body || '',
-      tag: message.tag,
-      icon: '/favicon-light/android-chrome-192x192.png',
-      data: { url: message.url || '/' },
-    })
+    Promise.all([
+      marked,
+      self.registration.showNotification(message.title || 'Dwitter', {
+        body: message.body || '',
+        tag: message.tag,
+        icon: '/favicon-light/android-chrome-192x192.png',
+        data: { url: message.url || '/' },
+      }),
+    ])
   );
 });
 

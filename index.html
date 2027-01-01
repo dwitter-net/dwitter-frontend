@@ -3,8 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon-light/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <!-- The colour of the header, for the browser or app window around the
+         page. These two are for the first paint; the app then sets the colour
+         of the theme that is in use. -->
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#ffffff"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#1f303d"
+    />
     <meta
       name="description"
       content="Dwitter is a social network for building and sharing visual javascript demos limited to 140 characters."
