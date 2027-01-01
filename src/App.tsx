@@ -182,6 +182,16 @@ function App() {
 
   const faviconFolder = '/favicon-' + context.theme.key + '/';
 
+  // The window around the page (title bar of an installed app, browser bar on
+  // a phone) takes the colour of the header, in whichever theme is in use
+  const headerColor = context.theme.mainBackgroundColor;
+  useEffect(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.removeAttribute('media');
+      meta.setAttribute('content', headerColor);
+    });
+  }, [headerColor]);
+
   return (
     <Context.Provider
       value={[context, (partial) => setContext({ ...context, ...partial })]}

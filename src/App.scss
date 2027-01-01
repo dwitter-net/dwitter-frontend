@@ -18,8 +18,18 @@ body {
 }
 
 
+// On a phone with a notch or a home bar the page reaches the edges of the screen
+// (viewport-fit=cover), so the parts that touch an edge keep clear of them. The
+// insets are 0 everywhere else.
+.App {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 .App > header {
-  height: 64px;
+  height: calc(64px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background: var(--mainBackgroundColor);
   color: var(--mainTextColor);
   box-shadow: 0 0px 4px rgba(0, 0, 0, 0.16);
@@ -250,8 +260,8 @@ a.no-link-color {
 
 .hotkey-help-button {
     position: fixed;
-    right: 16px;
-    bottom: 16px;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     width: 32px;
     height: 32px;
     padding: 0;

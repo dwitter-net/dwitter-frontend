@@ -95,6 +95,26 @@ export const NotificationBell: React.FC = () => {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [checkCount]);
 
+  // An installed app also shows the number on its icon. Nothing happens in a
+  // browser that cannot do that.
+  useEffect(() => {
+    const badge = navigator as Navigator & {
+      setAppBadge?: (count?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    if (!badge.setAppBadge || !badge.clearAppBadge || unreadCount === null) {
+      return;
+    }
+    (unreadCount > 0
+      ? badge.setAppBadge(unreadCount)
+      : badge.clearAppBadge()
+    ).catch(() => {});
+    // Logging out takes the bell away, and the number with it
+    return () => {
+      badge.clearAppBadge!().catch(() => {});
+    };
+  }, [unreadCount]);
+
   if (unreadCount === null) {
     return null;
   }
